@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet"><title>Balanced Campus</title>
+<meta name="claude:search" content="Balanced Campus는 주간 시간표와 일일 시간표, To-Do 목록, 식단·커피·수면 기록을 한곳에서 관리하는 캠퍼스 헬스케어 플래너입니다. 주요 일정과 수면으로 오늘의 수면 관리 가이드를, 섭취·소모 칼로리로 식사 관리 가이드와 1~10단계 밸런스 캘린더를 보여 줍니다. 흰색과 연두색, 네이비 톤의 깔끔한 대시보드입니다.">
+
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#F8FAFC;--card:#FFFFFF;--tx:#1E293B;--mu:#64748B;--bd:#E2E8F0;--pr:#1E293B;--onpr:#FFFFFF;--g1:#D5E5DD;--gb:#D5E5DD;--g2:#68A684;--g3:#529471;--soft:#F2F7F4;--bad:#E11D48;--sh:0 1px 2px rgba(15,23,42,.04),0 8px 22px rgba(15,23,42,.05);--pink:#F2F7F4;--yel:#F2F7F4;--mint:#E3EFE8;--lav:#E8EEF5;--sky:#F1F5F9;--c2:#529471}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0B1220;--card:#131C2E;--tx:#E5EDF7;--mu:#93A3B8;--bd:#25324A;--pr:#9ECFCB;--onpr:#0F172A;--g1:#35503F;--gb:#3F5E4C;--g2:#68A684;--g3:#8FC4A5;--soft:#1F2B24;--bad:#FB7185;--sh:none;--pink:#1F2B24;--yel:#1F2B24;--mint:#2A3A31;--lav:#25324A;--sky:#1A2438;--c2:#529471}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0B1220;--card:#131C2E;--tx:#E5EDF7;--mu:#93A3B8;--bd:#25324A;--pr:#9ECFCB;--onpr:#0F172A;--g1:#35503F;--gb:#3F5E4C;--g2:#68A684;--g3:#8FC4A5;--soft:#1F2B24;--bad:#FB7185;--sh:none;--pink:#1F2B24;--yel:#1F2B24;--mint:#2A3A31;--lav:#25324A;--sky:#1A2438;--c2:#529471}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",-apple-system,sans-serif;font-size:14px;line-height:1.55;letter-spacing:-.01em;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,input,select,textarea,table{font-family:inherit;letter-spacing:inherit}
+.w{max-width:1100px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:40px;margin:6px 0 18px;font-weight:700;letter-spacing:-.035em;line-height:1.1}@media(max-width:600px){h1{font-size:32px}}
+h2{font-size:16px;margin:0 0 10px;font-weight:700;letter-spacing:-.01em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:var(--sh);color:var(--tx)}
+.bar{height:14px;border-radius:999px;background:var(--bd);overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--g2);border-radius:0}
+.bar .fill{display:flex;height:100%;border-radius:999px;overflow:hidden}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+button,input,select{font:inherit;color:inherit}
+.tab,.btn{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;transition:transform .1s,background .15s}
+.tab:hover,.btn:hover{background:var(--soft)}
+.tab:active,.btn:active{transform:scale(.97)}
+.tab.on,.btn.pr{background:var(--pr);border-color:var(--pr);color:var(--onpr)}
+.tab.on:hover,.btn.pr:hover{background:var(--pr);opacity:.92}
+.btn.sm{padding:4px 9px;font-size:12px;border-radius:8px}.btn.dg{color:var(--bad)}
+input,select{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;max-width:100%}
+input:focus,select:focus{outline:2px solid var(--g2);outline-offset:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+.grid{position:relative;display:grid;border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+.col{position:relative;border-left:1px solid var(--bd);cursor:pointer}
+.hd{padding:6px 2px;text-align:center;font-weight:600;background:var(--soft);border-left:1px solid var(--bd)}
+.hr{position:absolute;left:0;right:0;border-top:1px dashed var(--bd);font-size:10px;color:var(--mu);pointer-events:none}
+.blk{position:absolute;left:2px;right:2px;border-radius:8px;color:#0F172A;font-size:11px;padding:2px 5px;overflow:hidden;cursor:pointer;line-height:1.25;font-weight:600}
+.blk.free{background:transparent;border:1px dashed var(--mu);color:var(--mu);font-weight:400}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cd{min-width:0;min-height:70px;overflow:hidden;border:1px solid var(--bd);border-radius:10px;padding:3px 5px;cursor:pointer;font-size:12px}
+.cd.on{outline:2px solid var(--pr)}.cd.td{background:var(--soft)}
+.ci{font-size:10px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ci.t{color:var(--bad)}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:2px}
+.li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--bd);align-items:center}
+.mu{color:var(--mu)}
+.badge{display:inline-block;background:var(--lav);border-radius:999px;padding:1px 9px;font-size:11px;margin-left:2px}
+.sg{position:relative}.sgl{position:absolute;z-index:5;left:0;right:0;background:var(--card);border:1px solid var(--bd);border-radius:10px;max-height:260px;overflow:auto}
+.sgl div{padding:7px 10px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}.sgl div:hover{background:var(--soft)}
+.rec{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.rec div{border:1px solid var(--bd);border-radius:10px;padding:9px}
+.mod{position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;z-index:20;padding:14px}
+.mod>div{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;width:100%;max-width:360px;box-shadow:0 24px 60px rgba(15,23,42,.3)}
+.mod label{display:block;margin:8px 0 3px;color:var(--mu);font-size:12px}.mod input,.mod select{width:100%}
+.mod label.ck{display:flex;gap:8px;align-items:center;color:var(--tx);font-size:13px;margin:10px 0 4px}.mod label.ck input{width:auto}
+/* 상단 대시보드 */
+.tops{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-bottom:14px;align-items:stretch}
+.met{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:20px;box-shadow:var(--sh);min-width:0}
+.ttl{display:flex;align-items:center}.ttl small{font-size:14px;font-weight:700;color:var(--tx)}
+.big{font-size:32px;font-weight:700;line-height:1.15;margin-top:6px;letter-spacing:-.02em}.big small{font-size:13px;font-weight:400;color:var(--mu)}
+.gbox{flex:1;min-height:210px;margin-top:6px;padding:14px 16px;border-radius:16px;background:var(--soft);border:1px solid var(--gb)}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.gh b{font-size:13px}
+.chip,.nb{display:inline-block;background:var(--pr);color:var(--onpr);border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700}
+.chip.ok,.nb.ok{background:var(--g2);color:#0F172A}
+.nbw{margin-top:10px}.nb{font-size:13px;padding:4px 12px}
+.gbox p{margin:10px 0 0;font-size:15px;line-height:1.65;font-weight:500}
+.menus{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.menus li{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:7px 10px;display:flex;justify-content:space-between;gap:8px;font-size:13.5px}
+.info{border:0;background:var(--soft);color:var(--tx);border:1px solid var(--gb);width:22px;height:22px;border-radius:50%;font-size:13px;line-height:20px;padding:0;cursor:pointer;margin-left:6px;flex:none}
+.info:active{transform:scale(.9)}
+.mod>div.infom{max-width:480px;max-height:88vh;overflow:auto}
+.infom .hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}.infom .hdr h2{margin:0}
+.x{border:0;background:var(--lav);color:var(--tx);width:30px;height:30px;border-radius:50%;cursor:pointer;flex:none}
+.sec{font-size:14px;font-weight:700;margin:16px 0 6px}
+.fbox{background:var(--soft);border:1px solid var(--gb);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.5}.fbox .num{font-size:16px;font-weight:700;margin-top:4px}
+.kv{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.7}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px}.lgi{display:inline-flex;align-items:center;gap:5px}.lgi i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.tb{width:100%;border-collapse:collapse;font-size:12px}.tb th,.tb td{padding:6px 7px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}.tb th{color:var(--mu);font-weight:400}.tb tr.cur td{background:var(--soft)}.tb td:first-child{white-space:nowrap}
+.gbox{min-height:150px}.gbox.sub{flex:none;min-height:172px}.gh b .info{margin-left:6px;vertical-align:middle}
+.slf{display:inline-flex;align-items:center;gap:6px}.slf input{width:84px}
+.pair>div{display:flex;flex-direction:column;min-width:0}.pair .card{flex:1;margin-bottom:0;display:flex;flex-direction:column}
+.pair .cal{flex:1}.tgrid{grid-template-columns:1fr;flex:1;min-height:560px;margin-top:8px}
+
+/* ===== 카페인 · 기록 탭 ===== */
+.rcol{display:flex;flex-direction:column;gap:14px;min-width:0}
+.cafb{padding:16px 20px}.cafmsg{margin:10px 0 0;font-size:14px;line-height:1.65;font-weight:500;background:var(--soft);border:1px solid var(--gb);border-radius:14px;padding:10px 12px}
+.btn.on{background:var(--pr);border-color:var(--pr);color:var(--onpr)}
+.cfgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:6px}
+.cfb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border-radius:12px;padding:10px 12px}.cfb span{font-size:12px}
+.sumgrid{display:grid;gap:8px;margin:10px 0}.sumi{background:var(--soft);border:1px solid var(--gb);border-radius:12px;padding:9px 12px;display:flex;flex-direction:column;gap:1px}.sumi small{color:var(--tx);font-size:12px;font-weight:700}.sumi b{font-size:15px}.sumi span{font-size:12px}
+.resbox{border:2px solid var(--g2);border-radius:16px;padding:12px 14px;margin-top:12px}.resbox p{margin:8px 0;font-size:14px;line-height:1.65}
+.lvbig{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:700;font-size:13px}
+.pbar{display:grid;grid-template-columns:78px 1fr 48px;gap:8px;align-items:center;font-size:12px;margin-top:5px}.pbar .tr{height:8px;border-radius:99px;background:var(--bd);overflow:hidden}.pbar .tr i{display:block;height:100%;border-radius:99px;background:var(--g3)}
+.hc{min-width:0;border-radius:10px;padding:5px 6px;font-size:12px;display:flex;flex-direction:column;justify-content:space-between;background:var(--sky);border:1px solid var(--bd)}
+.hc.has{border-color:transparent}.hc:hover{filter:brightness(.97)}.hc button{}.hc.tdy{outline:2px dashed var(--pr)}.hc.on{outline:3px solid var(--pr)}
+.lvb{align-self:flex-start;background:rgba(255,255,255,.38);border-radius:99px;padding:0 6px;font-size:10.5px;font-weight:700}
+.gradbar{flex:1;min-width:80px;height:12px;border-radius:99px;background:linear-gradient(90deg,#F7D2B7,#F6D6BD,#F3DAC4,#EFE0CC,#EAE4D3,#DFDDD6,#D0DFD5,#C0E0D3,#AFDDD0,#9ECFCB)}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:middle;margin-right:6px}
+
+/* ===== 일정 탭: 캘린더/주간 시간표 토글 ===== */
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden}.seg button{border:0;background:var(--card);padding:6px 16px;cursor:pointer;font-weight:500}.seg button.on{background:var(--pr);color:var(--onpr)}
+.wgrid{flex:1;min-height:560px;grid-template-rows:auto minmax(0,1fr)}
+.pair.fixh .card{height:740px;flex:none;overflow:hidden}.pair.fixh .tgrid,.pair.fixh .wgrid{min-height:0}
+.wgrid .blk{font-size:10px;padding:2px 3px;left:1px;right:1px}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 18px}.topbar h1{margin:0}
+.btn.mint{background:var(--gb);border-color:var(--gb);color:#0F172A}.btn.mint:hover{background:var(--g2)}
+.recp{align-items:start}.recp .card.heat{height:600px;flex:none;overflow:hidden}
+
+/* 대시보드 제목 폰트 확대 */
+.ttl small{font-size:17px}.gh b{font-size:15.5px}.gbox b{font-size:15.5px}.gh b .info{width:24px;height:24px;line-height:22px}
+.gl{margin-top:10px}.gl div{font-size:15px;font-weight:700;line-height:1.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gl .gm{font-size:11.5px;font-weight:400;color:var(--mu);margin-left:8px}
+</style></head><body><div class="w">
+<div class="topbar"><h1>&nbsp;Balanced Campus</h1></div>
+<div id="top"></div>
+<div class="tabs" id="tabs"></div>
+<div id="pg"></div>
+<div id="md"></div>
+</div>
+<script>
+const DAYS=['월','화','수','목','금','토','일'],ORD=[6,0,1,2,3,4,5],SUN=['일','월','화','수','목','금','토'],H0=7,H1=24,TYPES={수업:'#F7D2B7',동아리:'#C5E7E9',알바:'#EFE6D8',변동:'#9ECFCB',기타:'#E2E8F0'},PAL=[['','유형 기본색'],['#EFE6D8','웜 베이지'],['#F7D2B7','피치'],['#9ECFCB','세이지 민트'],['#C5E7E9','스카이 민트'],['#E2E8F0','라이트 그레이'],['#F4A95A','웜 앰버']],BURN={수업:50,동아리:100,알바:180,기타:100};
+const CATN={rice:'한식',noodle:'면류',snack:'분식',chn:'중식',jp:'일식',west:'양식',fast:'패스트푸드',meat:'치킨·고기',side:'반찬',cafe:'카페',dsrt:'디저트',cvs:'편의점',hlt:'건강식',fruit:'과일',cus:'내 음식'};
+const SH={rice:[.55,.18,.27],noodle:[.62,.14,.24],snack:[.6,.12,.28],chn:[.5,.15,.35],jp:[.55,.2,.25],west:[.4,.18,.42],fast:[.42,.15,.43],meat:[.12,.38,.5],side:[.3,.25,.45],cafe:[.7,.07,.23],dsrt:[.6,.05,.35],cvs:[.55,.15,.3],hlt:[.4,.4,.2],fruit:[.88,.05,.07]};
+const RAW=`rice+|김치찌개430,된장찌개280,순두부찌개350,부대찌개620,감자탕700,뼈해장국650,돼지국밥720,순대국밥750,설렁탕550,갈비탕600,곰탕520,육개장480,콩나물국밥480,떡국520,만둣국550,비빔밥620,돌솥비빔밥680,김치볶음밥650,제육덮밥720,불고기덮밥680,오징어덮밥600,낙지덮밥620,참치마요덮밥700,치킨마요덮밥780,카레라이스700,오므라이스750,장어덮밥800,소고기덮밥720,닭갈비덮밥700,새우볶음밥680,계란볶음밥600,찜닭900,닭볶음탕650,생선구이정식650,불고기정식800,보쌈정식900,회덮밥600,삼계탕900,추어탕550,묵은지김치찜700,동태찌개280,청국장찌개300
+rice|공기밥300,현미밥280,잡곡밥310,누룽지200,흰죽230,전복죽380,야채죽300,호박죽250,닭죽350,팥죽380
+noodle+|라면500,칼국수520,바지락칼국수500,수제비480,잔치국수450,물냉면480,비빔냉면600,밀면520,막국수500,냉모밀430,쫄면600,우동450,볶음우동600,짜장면800,짬뽕850,간짜장850,쟁반짜장850,까르보나라900,토마토파스타680,알리오올리오650,봉골레630,로제파스타800,쌀국수480,팟타이750,돈코츠라멘700,미소라멘550,소바400,비빔라면620,치즈라면600,마라탕700,마라샹궈900
+snack+|떡볶이450,치즈떡볶이600,로제떡볶이650,라볶이700,순대400,모둠튀김380,참치김밥430,치즈김밥450,야채김밥350,김치김밥450,돈가스김밥550,소고기김밥520,군만두420,물만두350,김치만두380
+snack|꼬마김밥(10개)300,충무김밥400,핫도그(1개)300,치즈핫도그(1개)350,호떡(1개)230,붕어빵(1개)150,계란빵(1개)200,야채토스트320,햄치즈토스트380,베이컨토스트450,와플(1개)350,닭꼬치(1개)220,어묵(1꼬치)60,컵떡볶이(1컵)350,달걀말이김밥(1줄)400
+chn+|탕수육900,깐풍기800,깐쇼새우700,양장피700,유산슬600,팔보채650,꿔바로우900,동파육800,마파두부밥750,고추잡채꽃빵650,잡채밥800,짜장밥780,중화볶음밥850
+jp+|등심돈가스850,치즈돈가스950,카츠동800,규동700,텐동800,가츠카레950,연어덮밥700,모둠초밥(12pcs)600,연어초밥(8pcs)400,샤브샤브650,에비동780,오야코동650,히레카츠750,오코노미야끼700,스키야키800
+west+|스테이크800,함박스테이크850,리조또750,토마토리조또650,시저샐러드400,클럽샌드위치500,브런치플레이트900,오믈렛500,그라탕700,라자냐700,뇨끼600,치킨스테이크780
+fast|치즈버거300,불고기버거410,더블치즈버거450,빅맥580,상하이스파이시버거480,새우버거420,치킨버거400,와퍼670,더블와퍼900,치킨너겟(5개)230,감자튀김(중)340,감자튀김(대)440,어니언링(6개)330,치즈스틱(2개)250,치킨텐더(2조각)300,바닐라쉐이크400,맥플러리400,서브웨이에그마요15cm480,서브웨이로스트치킨15cm350,서브웨이이탈리안BMT15cm410,콤비네이션피자(1조각)300,페퍼로니피자(1조각)290,불고기피자(1조각)310,치즈피자(1조각)270,고구마피자(1조각)330
+meat|후라이드치킨(반마리)950,양념치킨(반마리)1100,간장치킨(반마리)1000,순살치킨(1인분)700,닭강정(1인분)700,삼겹살(150g)520,목살(150g)400,항정살(150g)480,갈비살(150g)450,닭가슴살구이(100g)165,보쌈(1인분)500,수육(100g)260,곱창구이(1인분)600,막창(1인분)550,닭발(1인분)350,오리훈제(1인분)550,양꼬치(5꼬치)450,소불고기(1인분)350,돼지불백(1인분)420,LA갈비(1인분)600,닭갈비(1인분)500,소시지구이(2개)250,육전(2장)250,족발(반)900
+side|계란후라이(1개)90,계란말이(1/4)160,삶은계란(1개)75,김치(1접시)30,깍두기(1접시)35,콩나물무침(1접시)40,시금치나물(1접시)45,멸치볶음(1접시)90,진미채볶음(1접시)150,어묵볶음(1접시)130,감자조림(1접시)120,장조림(1접시)120,두부조림(1접시)130,두부부침(1접시)150,김구이(1봉)30,잡채(1접시)280,호박전(1접시)140,김치전(1장)350,파전(1장)450,감자전(1장)300,해물파전(1장)500,동그랑땡(5개)200,떡갈비(1개)250,계란찜(1인분)120,무생채(1접시)35,감자볶음(1접시)100
+cafe+|아이스아메리카노15,카페라떼180,아이스카페라떼150,바닐라라떼250,카라멜마키아토250,카페모카290,아인슈페너330,콜드브루15,돌체라떼330,카푸치노120,헤이즐넛라떼280,연유라떼300,녹차라떼250,말차라떼240,초코라떼330,딸기라떼300,고구마라떼340,흑당라떼300,밀크티400,자몽에이드190,레몬에이드180,청포도에이드170,복숭아아이스티150,유자차180,자몽허니블랙티180,딸기스무디350,망고스무디330,요거트스무디300,쿠키프라페420,민트초코프라페450,생과일딸기주스250,생과일키위주스200
+dsrt|치즈케이크(1조각)400,티라미수(1조각)430,생크림케이크(1조각)380,초코케이크(1조각)450,마카롱(1개)90,크로플(1개)400,소금빵(1개)280,크루아상(1개)260,스콘(1개)320,에그타르트(1개)230,휘낭시에(1개)200,마들렌(1개)180,브라우니(1개)350,쿠키(1개)200,글레이즈드도넛(1개)240,츄러스(1개)250,팥빙수(1인)550,과일빙수(1인)600,인절미빙수(1인)650,아이스크림(1스쿱)150,소프트콘230,젤라또(1컵)200,플레인베이글270,크림치즈베이글380,단팥빵(1개)300,소보로빵(1개)350,생크림빵(1개)330,꽈배기(1개)280,찹쌀떡(1개)190,약과(1개)120,인절미(5개)230,초콜릿(20g)110,식빵(2장)160,바게트(1/4)200
+cvs|참치마요삼각김밥185,전주비빔삼각김밥180,불고기삼각김밥190,김치삼각김밥170,햄치즈삼각김밥200,소고기주먹밥280,제육도시락720,치킨마요도시락750,불고기도시락680,돈가스도시락800,김치볶음밥도시락650,햄치즈샌드위치320,에그샌드위치300,참치샌드위치330,신라면컵410,큰컵라면500,불닭볶음면(컵)530,불닭볶음면(봉지)530,짜파게티(봉지)610,너구리(봉지)495,진라면매운맛(봉지)510,제육컵밥420,햇반(1개)300,참치캔(1캔)250,핫바(1개)220,맥반석계란(2개)150,닭가슴살소시지(1개)100,프로틴바(1개)200,편의점샐러드120,컵과일(1컵)80,그릭요거트(1개)150,우유(200ml)130,두유(190ml)100,바나나우유(240ml)200,딸기우유(240ml)190,초코우유(200ml)170,초코파이(1개)150,포카칩(60g)320,홈런볼(1봉)250,빼빼로(1갑)300,젤리(1봉)150,콜라(캔)105,사이다(캔)100,제로콜라(캔)0,이온음료(500ml)100,캔커피100,믹스커피(1잔)50,컵커피(240ml)150,육포(1봉)120,컵누들(1컵)300,에너지드링크(250ml)110
+hlt|닭가슴살샐러드300,삶은닭가슴살(100g)110,연어샐러드350,두부샐러드250,고구마(중1개)180,군고구마(중)200,단호박(1/4)90,오트밀(40g)150,그래놀라(40g)180,아보카도(1/2)160,프로틴쉐이크(1잔)150,곡물샐러드볼420,참치포케볼520,닭가슴살볶음밥420,곤약밥200,두부면파스타300,단백질도시락480,닭가슴살스테이크(1개)130,아몬드(10알)70,견과류(30g)180,땅콩버터토스트350,통밀샌드위치350,두부(반모)130,계란흰자(3개)50
+fruit|사과(1개)95,바나나(1개)90,귤(1개)40,오렌지(1개)70,딸기(10알)60,포도(150g)100,수박(1조각)110,참외(1개)80,복숭아(1개)90,키위(1개)50,블루베리(1컵)85,감(1개)100,배(1/2개)110,망고(1/2개)100,방울토마토(10개)50,파인애플(1컵)80,체리(10알)60,멜론(1/4)100,한라봉(1개)90
+rice|제육볶음정식750,불고기뚝배기700,된장찌개정식620,김치찌개정식680,순두부정식600,생선구이백반650,고등어구이정식700,갈치조림정식720,쌈밥정식650,오삼불고기정식800,닭갈비정식780,콩나물불고기정식700,닭곰탕550,북엇국300,미역국250,소고기미역국330,콩나물국120,시래기국200,해장국600,선지해장국500,우거지국밥600,소머리국밥700,내장탕520,갈비찜정식850,찜닭정식850,닭볶음탕정식700,낙지볶음정식700,오징어볶음정식650,쭈꾸미볶음정식680,코다리조림정식620,김치찜정식700
+noodle|메밀국수400,비빔국수550,열무국수450,콩국수550,김치말이국수450,들깨칼국수600,닭칼국수550,장칼국수520,감자수제비470,손만두국520,김치만두전골600,들기름막국수520,회냉면550,함흥냉면600,평양냉면450,비빔쫄면620,짜장라면620,짬뽕라면540,치즈라볶이720,진짬뽕550,너구리라면500,신라면510,오징어짬뽕700,굴짬뽕750,해물짬뽕800,볶음짬뽕850,차돌짬뽕900,김치우동470,튀김우동600,카레우동650,유부우동520
+snack|즉석떡볶이550,기름떡볶이450,짜장떡볶이600,마라떡볶이650,튀김만두(5개)300,오징어튀김(2개)200,고구마튀김(2개)200,야채튀김(2개)150,김말이튀김(2개)200,분식닭튀김350,순대볶음500,튀김순대(1인분)450,모둠순대500,오뎅탕300,어묵국물(1컵)30,김밥(1줄)380,땡초김밥420,멸치김밥400,스팸김밥500,치킨김밥520,묵은지참치김밥450,우엉김밥380,샐러드김밥350,라면김밥480,누드김밥420,감자토스트350,치즈토스트330,햄에그토스트400,불고기토스트420,치킨토스트450,딸기잼토스트300
+jp|광어초밥(8pcs)380,새우초밥(8pcs)360,유부초밥(5개)350,참치초밥(8pcs)380,장어초밥(8pcs)500,회초밥세트(12pcs)550,연어롤(8pcs)380,캘리포니아롤(8pcs)420,참치마요롤(8pcs)400,치라시스시650,사케동680,부타동720,데리야끼치킨덮밥730,낫또덮밥550,타마고동620,교자(6개)330,일본식카레850,치킨가라아게(5개)400,모듬튀김(일식)700,새우튀김(3개)300,야키토리(3꼬치)250,오뎅나베500,샤브샤브정식750,규카츠정식900,안심돈가스정식900,수제돈가스정식950,미니우동세트650,냉모밀정식600,우동정식650,냉소바정식550,쇼가야키정식780
+chn|유린기700,라조기800,어향가지700,칠리새우750,크림새우800,멘보샤(4개)600,짬뽕밥850,울면600,훠궈(1인)750,딤섬(4개)280,샤오룽바오(6개)300,중국식볶음면800,토마토계란볶음밥650,토마토계란볶음(1접시)250,가지볶음(중식)(1접시)300,오향장육(1접시)450,중국식냉면550,난자완스(1접시)600,깐풍새우750,해물누룽지탕700,고기짬뽕850,마라로제탕700,짜장볶음밥850,마라볶음밥850
+west|치킨샐러드450,연어스테이크700,안심스테이크700,립아이스테이크900,수제버거(1개)750,치킨랩(1개)420,불고기랩400,에그베네딕트550,프렌치토스트450,팬케이크(3장)550,와플&아이스크림700,BLT샌드위치450,파니니(1개)480,수제핫도그450,수제감자튀김450,그릭샐러드300,콥샐러드450,양송이스프250,크림스프300,콘스프220,감자수프230,마르게리따피자(1판)800,케이준치킨샐러드400,새우리조또700,버섯리조또650,크림리조또800,함박스테이크덮밥800,치킨퀘사디아550,나초(1접시)500,부리또(1개)600,타코(2개)400
+fast|맥치킨410,1955버거600,쿼터파운더치즈520,더블쿼터파운더치즈750,맥크리스피디럭스580,맥너겟(4조각)180,맥모닝에그맥머핀300,핫케이크세트500,징거버거590,핫크리스피치킨(1조각)300,타워버거650,징거더블다운700,비스킷(1개)220,치즈와퍼740,콰트로치즈와퍼840,불고기와퍼700,베이컨치즈와퍼850,모짜렐라인더와퍼870,싸이버거590,불싸이버거620,인크레더블버거680,치즈싸이버거640,케이준양념감자(중)350,포테이토피자(1조각)320,하와이안피자(1조각)280,서브웨이쿠키(1개)200,서브웨이스테이크치즈15cm380,서브웨이쉬림프15cm330,서브웨이터키15cm280,서브웨이햄15cm290,서브웨이베지15cm230
+meat|파닭(반마리)900,마늘치킨(반마리)1000,뿌링클치킨(반마리)1100,허니콤보(반마리)1000,닭다리구이(1개)250,닭날개구이(5개)300,윙봉(5개)350,삼겹살(200g)700,대패삼겹살(150g)550,돼지갈비(1인분)600,양념갈비(1인분)650,소갈비살(150g)500,차돌박이(100g)450,육회(100g)180,대창구이(1인분)650,닭똥집볶음(1인분)280,오징어볶음(배달)400,낙지볶음(1인분)350,쭈꾸미볶음(1인분)380,족발(1인분)600,불족발(1인분)650,마늘족발(1인분)650,오리불고기(1인분)600,오리로스(1인분)550,훈제오리(100g)230,돼지껍데기(1인분)300,목살스테이크(200g)550,안심스테이크(150g)280,등심스테이크(150g)380,수제소시지(2개)350,치킨꼬치(3개)300
+side|버섯볶음(1접시)80,애호박볶음(1접시)70,가지볶음(1접시)90,고사리나물(1접시)60,도라지무침(1접시)70,오이무침(1접시)35,열무김치(1접시)25,총각김치(1접시)30,파김치(1접시)30,겉절이(1접시)35,메추리알장조림(1접시)120,고등어구이(1토막)200,갈치구이(1토막)180,삼치구이(1토막)200,조기구이(1마리)150,꽁치구이(1마리)250,간장게장(1마리)150,양념게장(1마리)200,명란젓(1접시)40,오징어젓갈(1접시)50,김치볶음(1접시)100,숙주나물(1접시)45,미역줄기볶음(1접시)70,우엉조림(1접시)90,연근조림(1접시)100,건새우볶음(1접시)80,깻잎장아찌(1접시)30,마늘장아찌(1접시)40,콩자반(1접시)110,호박나물(1접시)50,취나물(1접시)50
+cafe|플랫화이트170,에스프레소(1샷)5,아포가토250,오트밀크라떼200,아몬드라떼190,콜드폼콜드브루130,바닐라크림콜드브루200,캐모마일티5,페퍼민트티5,얼그레이티5,히비스커스티5,자몽차(1잔)180,레몬차(1잔)150,대추차(1잔)120,생강차(1잔)100,오미자차(1잔)110,쌍화차(1잔)150,모과차(1잔)150,매실차(1잔)120,레몬아이스티150,딸기바나나주스300,토마토주스(1잔)150,오렌지주스(1잔)130,망고주스(생과일)280,수박주스(생과일)180,당근주스(1잔)120,밀크쉐이크(1잔)420,초코쉐이크450,딸기쉐이크400,그린스무디200,블루레몬에이드180
+dsrt|맘모스빵(1조각)300,마늘빵(1개)300,치아바타(1개)250,바게트샌드(1개)350,피자빵(1개)350,소시지빵(1개)350,고로케(1개)250,크림빵(1개)300,카스테라(1조각)150,파운드케이크(1조각)280,롤케이크(1조각)230,딸기케이크(1조각)380,당근케이크(1조각)420,레드벨벳케이크(1조각)450,몽블랑(1개)420,슈크림(1개)150,에클레어(1개)280,팔미에(1개)200,뺑오쇼콜라(1개)350,앙버터(1개)420,모카빵(1개)280,애플파이(1조각)300,호두파이(1조각)350,피칸파이(1조각)400,치즈타르트(1개)320,과일타르트(1개)280,레몬타르트(1조각)300,시나몬롤(1개)420,크림치즈머핀(1개)380,블루베리머핀(1개)350,초코머핀(1개)400
+cvs|소고기고추장삼각김밥190,매콤닭갈비삼각김밥200,스팸삼각김밥210,편의점햄버거(1개)300,편의점핫도그(1개)350,치즈핫바(1개)250,편의점만두(1팩)350,컵떡볶이(편의점)400,육개장사발면(소)300,육개장사발면(큰컵)450,튀김우동컵(1개)400,진짬뽕컵480,팔도비빔면(봉지)590,팔도도시락(컵)470,안성탕면(봉지)500,열라면(봉지)500,햇반컵반제육480,오뚜기카레(1인분)300,3분카레(1팩)200,즉석짜장(1팩)180,냉동만두(5개)250,냉동볶음밥(1인분)500,냉동피자(1판)800,냉동돈가스(1개)350,냉동떡볶이(1인분)500,베이컨에그샌드위치360,닭가슴살샌드위치300,치킨샌드위치350,불고기샌드위치330,박카스(1병)70,비타500(1병)60
+hlt|닭가슴살큐브(100g)110,훈제닭가슴살(100g)120,닭가슴살칩(1봉)150,플레인요거트(100g)60,오트밀죽(1그릇)200,오버나이트오트밀250,퀴노아샐러드300,렌틸콩샐러드280,병아리콩샐러드300,리코타치즈샐러드300,연어포케볼550,샐러드파스타350,통밀닭가슴살샌드위치320,통밀또띠아랩300,곤약비빔면120,곤약쫀득면(1팩)30,두부스테이크200,순두부샐러드180,닭가슴살김밥(1줄)350,현미주먹밥250,현미김밥(1줄)400,야채스틱(1컵)40,단백질아이스크림(1개)120,아보카도토스트300,연두부(1팩)80,닭가슴살수프250,삶은고구마(1개)150,단호박샐러드250,닭가슴살도시락450,닭가슴살볶음면350,두부면샐러드250
+fruit|자두(1개)30,살구(1개)20,샤인머스캣(150g)100,무화과(2개)80,석류(1/2개)120,자몽(1/2개)50,건포도(1줌)90,홍시(1개)100,곶감(1개)70,산딸기(1컵)60,용과(1/2개)60,대추(5알)60,감귤(2개)80,키위골드(1개)60,참외(1/2개)40,수박(큰조각)150`;
+const DB=[];RAW.split('\n').forEach(l=>{const[h,b]=l.split('|'),pl=h.endsWith('+'),c=h.replace('+','');b.split(',').forEach(s=>{const m=s.match(/^(.*?)(\d+)$/),n=m[1],k=+m[2];DB.push({n,k,c,b:1});if(pl&&c!='cafe'){DB.push({n:n+' (1/2인분)',k:Math.round(k*.55),c});DB.push({n:n+' (곱빼기)',k:Math.round(k*1.35),c})}if(c=='cafe')DB.push({n:n+' (라지)',k:Math.round(k*1.3),c})})});
+const macro=(k,c)=>{const s=SH[c]||SH.rice;return[Math.round(k*s[0]/4),Math.round(k*s[1]/4),Math.round(k*s[2]/9)]};
+DB.forEach(x=>x.g=macro(x.k,x.c));
+// ---- 상태 ----
+let S={fixed:[],ev:{},todos:[],prof:null,hl:{},base:[],custom:[],logs:{}};
+try{const r=localStorage.getItem('campus-planner-v1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const KINDS=['사적 약속','공부','과제','특강','대타','시험','기타'];
+Object.values(S.ev||{}).forEach(a=>a.forEach(e=>{if(e.k=='과제 마감')e.k='과제'}));(S.todos||[]).forEach(t=>{if(t.k=='과제 마감')t.k='과제'});
+const save=()=>{try{localStorage.setItem('campus-planner-v1',JSON.stringify(S))}catch(e){}};
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=dk(new Date());let sel=today,tab=0,cm=new Date();cm.setDate(1);
+const pd=s=>{const[a,b,c]=s.split('-');return new Date(+a,b-1,+c)},wd=s=>(pd(s).getDay()+6)%7;
+const t2m=s=>{const[a,b]=s.split(':');return+a*60+ +b},fm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+const gh=d=>S.hl[d]||{foods:[],sleep:'',steps:''};
+const sh=d=>(S.hl[d]=S.hl[d]||{foods:[],sleep:'',steps:''});
+const sleepOf=h=>{const hn=h.night!==undefined&&h.night!=='',hp=h.nap!==undefined&&h.nap!=='';if(hn||hp){const n=+h.night||0,p=+h.nap||0;return{n,p,t:Math.round((n+p)*10)/10}}if(h.sleep!==undefined&&h.sleep!==''){const n=+h.sleep;return{n,p:0,t:n}}return null};
+const fg=x=>x.u?null:(x.g||macro(x.k,x.c));
+const macroSum=h=>{let c=0,p=0,f=0;h.foods.forEach(x=>{const g=fg(x);if(!g)return;c+=g[0];p+=g[1];f+=g[2]});return[Math.round(c),Math.round(p),Math.round(f)]};
+const macroKcal=h=>{let c=0,p=0,f=0,u=0;h.foods.forEach(x=>{const g=fg(x);if(!g){u+=x.k;return}const M=g[0]*4+g[1]*4+g[2]*9;if(M<=0){u+=x.k;return}const r=x.k/M;c+=g[0]*4*r;p+=g[1]*4*r;f+=g[2]*9*r});return{carb:c,pro:p,fat:f,unk:u}};
+function dayItems(d){const f=S.fixed.filter(x=>x.d==wd(d)).map(x=>({...x,fx:1})),e=(S.ev[d]||[]).map(x=>({...x,d:wd(d)}));return[...f,...e].sort((a,b)=>t2m(a.s)-t2m(b.s))}
+function freeGaps(items){const iv=items.map(x=>[Math.max(t2m(x.s),H0*60),Math.min(t2m(x.e),H1*60)]).filter(x=>x[1]>x[0]).sort((a,b)=>a[0]-b[0]);let cur=H0*60,g=[];for(const[s,e]of iv){if(s-cur>=20)g.push([cur,s]);cur=Math.max(cur,e)}if(H1*60-cur>=20)g.push([cur,H1*60]);return g}
+
+// ---- 건강 계산 ----
+const STUDYK={공부:60,과제:60,시험:80};
+function calc(d){const p=S.prof,h=gh(d),items=S.fixed.filter(x=>x.d==wd(d));let burn=0,th=0;items.forEach(x=>{const hrs=Math.max(0,t2m(x.e)-t2m(x.s))/60;th+=hrs;burn+=hrs*(BURN[x.t]||0)});
+(S.ev[d]||[]).forEach(e=>{const kc=STUDYK[e.k];if(!kc)return;const hrs=Math.max(0,t2m(e.e)-t2m(e.s))/60;th+=hrs;burn+=hrs*kc});
+const so=sleepOf(h),eat=h.foods.reduce((a,f)=>a+f.k,0);let bmr=null,rec=null;
+if(p){bmr=Math.round(10*p.w+6.25*p.h-5*p.age+(p.sex=='남'?5:-161));rec=Math.round(bmr*1.2+burn)}
+return{p,h,burn:Math.round(burn),th,sl:so?so.t:null,nt:so?so.n:null,np:so?so.p:null,eat,bmr,rec}}
+// ---- 렌더 ----
+function render(){renderTop();$('tabs').innerHTML=['📅 일정','🍎 건강','📊 기록'].map((t,i)=>`<button class="tab ${tab==i?'on':''}" onclick="tab=${i};render()">${t}</button>`).join('');
+$('pg').innerHTML=tab==0?calHTML():tab==1?healthHTML():recHTML()}
+function renderTop(){const c=calc(sel),t=sel==today?'오늘':sel.slice(5).replace('-','월 ')+'일';
+const pc=c.rec?Math.min(100,c.eat/c.rec*100):0,ps=c.sl===null?0:Math.min(100,c.sl/8*100),mk=macroKcal(c.h),over=c.rec&&c.eat>c.rec*1.1;
+$('top').innerHTML=`<div class="tops"><div class="met"><div class="ttl"><small>🍽️ ${t}의 식사 관리 가이드</small></div><div class="big">${c.eat} <small>/ ${c.rec??'-'} kcal</small></div>${segBar(pc,[[mk.carb,CLR.carb],[mk.fat,CLR.fat],[mk.pro,CLR.pro],[mk.unk,CLR.unk]],over)}${nutGuide(c)}</div>
+<div class="met"><div class="ttl"><small>🌙 ${t}의 수면 관리 가이드</small></div><div class="big">${c.sl??'-'} <small>/ 권장 7~8시간</small></div>${segBar(ps,[[c.nt||0,CLR.night],[c.np||0,CLR.nap]])}${balGuide(c)}</div></div>`;
+}
+function blocks(items,h,extra=''){const T=(H1-H0)*60;return items.map(x=>{const s=t2m(x.s),e=t2m(x.e),top=h==='%'?`${(s-H0*60)/T*100}%`:`${(s-H0*60)/60*h}px`,ht=h==='%'?`${(e-s)/T*100}%`:`${Math.max(18,(e-s)/60*h-2)}px`;return`<div class="blk" style="top:${top};height:${ht};min-height:18px;background:${x.col||TYPES[x.t]||TYPES.변동};${x.done?'opacity:.5;text-decoration:line-through':''}" onclick="event.stopPropagation();${x.fx?`editFixed('${x.id}')`:`editEv('${x.id}')`}"><b>${esc(x.n)}</b><br>${x.s}~${x.e}</div>`}).join('')}
+function hours(h,lab=1){let s='';for(let i=H0;i<=H1;i++)s+=`<div class="hr" style="top:${h==='%'?(i-H0)/(H1-H0)*100+'%':(i-H0)*h+'px'}">${lab?`<span style="background:var(--card);padding:0 2px">${i}</span>`:''}</div>`;return s}
+let calView='cal';
+function weekBody(){return`<div class="grid wgrid" style="margin-top:10px;grid-template-columns:repeat(7,minmax(0,1fr))">${ORD.map(i=>`<div class="hd" style="border-left:0">${DAYS[i]}</div>`).join('')}${ORD.map((i,k)=>`<div class="col" onclick="colClick(event,${i})">${hours('%',k==0)}${blocks(S.fixed.filter(x=>x.d==i).map(x=>({...x,fx:1})),'%')}</div>`).join('')}</div>
+<div class="row mu" style="margin-top:8px">${['수업','동아리','알바','기타'].map(t=>`<span><span class="dot" style="background:${TYPES[t]}"></span>${t}</span>`).join('')}</div>`}
+function colClick(e,i){const r=e.currentTarget.getBoundingClientRect(),m=Math.round(((e.clientY-r.top)/r.height*(H1-H0)*60+H0*60)/30)*30;editFixed(null,i,fm(Math.max(H0*60,Math.min(m,H1*60-60))))}
+function calHTML(){const y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate();let cells=SUN.map(d=>`<div class="mu" style="text-align:center">${d}</div>`).join('');
+for(let i=0;i<first;i++)cells+='<div></div>';
+for(let d=1;d<=dim;d++){const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),ev=S.ev[k]||[],td=S.todos.filter(t=>!t.done&&t.due==k);
+const it=[...ev.map(e=>[e.n,0]),...td.map(t=>[t.n,1])];
+cells+=`<div class="cd ${k==sel?'on':''} ${k==today?'td':''}" onclick="sel='${k}';render()"><b>${d}</b><div>${it.slice(0,2).map(x=>`<div class="ci ${x[1]?'t':''}">${x[1]?'⏰':`<span class="dot" style="background:${TYPES.변동}"></span>`}${esc(x[0])}</div>`).join('')}${it.length>2?`<span class="mu" style="font-size:10px">+${it.length-2}</span>`:''}</div></div>`}
+const items=dayItems(sel),rows=Math.ceil((first+dim)/7),T=(H1-H0)*60;
+const calBody=`<div class="row" style="justify-content:space-between;margin-top:10px"><button class="btn sm" onclick="cm.setMonth(cm.getMonth()-1);render()">◀</button><h2 style="margin:0">${y}년 ${m+1}월</h2><button class="btn sm" onclick="cm.setMonth(cm.getMonth()+1);render()">▶</button></div><div class="cal" style="margin-top:10px;grid-template-rows:auto repeat(${rows},minmax(70px,1fr))">${cells}</div>`;
+return`${todoCard()}${baseCard()}<div class="two pair fixh"><div><div class="card"><div class="row" style="justify-content:space-between"><div class="seg"><button class="${calView=='cal'?'on':''}" onclick="calView='cal';render()">캘린더</button><button class="${calView=='week'?'on':''}" onclick="calView='week';render()">주간 시간표</button></div>${calView=='week'?'<button class="btn pr sm" onclick="editFixed()">+ 고정 일정 추가</button>':''}</div>${calView=='cal'?calBody:weekBody()}</div></div>
+<div><div class="card"><div class="row" style="justify-content:space-between"><h2>${sel.slice(5).replace('-','월 ')}일 (${DAYS[wd(sel)]}) 일일 시간표</h2><button class="btn pr" onclick="openAdd()">+ 일정 추가</button></div>
+<div class="grid tgrid"><div class="col" style="border:0;cursor:default">${hours('%')}${blocks(items,'%')}</div></div>
+<div class="row mu" style="margin-top:8px">${Object.keys(TYPES).map(t=>`<span><span class="dot" style="background:${TYPES[t]}"></span>${t==='변동'?'일정':t}</span>`).join('')}</div></div></div></div>`}
+function healthHTML(){const p=S.prof||{h:'',w:'',age:'',sex:'남'},c=calc(sel),h=c.h,log=(p.log||[]);const last=log.length>1?(log[log.length-1].w-log[log.length-2].w):null;
+return`<div class="card"><div class="row" style="justify-content:space-between"><h2>🍽️ ${sel==today?'오늘':sel} 식사 기록 <span class="badge">${c.eat}kcal</span></h2><button class="btn pr" onclick="openSearch()">+ 음식 추가</button></div>${h.foods.length?h.foods.map((f,i)=>{const m=fg(f);return`<div class="li"><span><span class="mu">[${f.m}]</span> ${esc(f.n)}${f.cf!==undefined?` <span class="badge">☕ ${f.cf}mg</span>`:''}<br><span class="mu" style="font-size:11px">${m?`탄 ${m[0]}g · 단 ${m[1]}g · 지 ${m[2]}g`:'탄단지 미상'}</span></span><span><b>${f.k}</b> kcal <button class="btn sm dg" onclick="delFood(${i})">✕</button></span></div>`}).join(''):'<p class="mu">아직 기록한 음식이 없어요 🍙 [+ 음식 추가]로 기록해 보세요.</p>'}</div>
+${coffeeCard()}
+<div class="card"><h2>🌙 ${sel==today?'오늘':sel} 수면 기록</h2><div class="row"><input type="date" value="${sel}" onchange="sel=this.value;render()"><label class="slf">밤잠 <input id="sn" type="number" step="0.5" min="0" max="24" placeholder="0" value="${h.night!==undefined?h.night:(h.sleep??'')}" oninput="slTot()"> 시간</label><label class="slf">낮잠 <input id="sp" type="number" step="0.5" min="0" max="24" placeholder="0" value="${h.nap??''}" oninput="slTot()"> 시간</label><button class="btn pr" onclick="saveHl()">저장</button></div><p class="mu" id="stot" style="font-size:12px;margin:8px 0 0">총 수면 ${c.sl===null?'-':c.sl}시간 (밤잠 + 낮잠)</p></div>
+<div class="card"><h2>🧸 내 신체 프로필 <button class="info" onclick="openInfo('prof')" aria-label="기초대사량·권장 칼로리 공식 보기">ⓘ</button> ${S.prof?`<span class="badge" style="background:var(--yel)">🔥 기초대사량 ${c.bmr}kcal</span>`:''}</h2><div class="row"><input id="ph" type="number" placeholder="키(cm)" value="${p.h}" style="width:90px"><input id="pw" type="number" step="0.1" placeholder="몸무게(kg)" value="${p.w}" style="width:100px"><input id="pa" type="number" placeholder="만 나이" value="${p.age}" style="width:90px"><select id="ps"><option ${p.sex=='남'?'selected':''}>남</option><option ${p.sex=='여'?'selected':''}>여</option></select><button class="btn pr" onclick="saveProf()">저장</button></div></div>`}
+const CLR={carb:'#9ECFCB',fat:'#F7D2B7',pro:'#EAE0D2',night:'#9ECFCB',nap:'#F7D2B7',unk:'#CBD5E1'};
+const NN=['탄수화물','단백질','지방'];
+const gbox=(t,chip,inner,ok,cls)=>`<div class="gbox${cls?' '+cls:''}"><div class="gh"><b>${t}</b>${chip?`<span class="chip">${chip}</span>`:''}</div>${inner}</div>`;
+const segBar=(pct,parts,over)=>{const tot=parts.reduce((a,x)=>a+x[0],0);return`<div class="bar" style="${over?'box-shadow:0 0 0 2px var(--bad)':''}"><div class="fill" style="width:${pct}%">${tot>0?parts.filter(x=>x[0]>0).map(x=>`<i style="flex:${x[0]} 1 0;background:${x[1]}"></i>`).join(''):''}</div></div>`};
+function macroState(c){const rec=c.rec||2000,mk=macroKcal(c.h),recM=Math.max(1,rec-mk.unk),e=macroSum(c.h),T=[recM*.55/4,recM*.18/4,recM*.27/9],w=T.map((t,i)=>Math.max(0,(t-e[i])/t));return{e,T,w,mk}}
+const POPM=/김치볶음밥|제육덮밥|제육볶음|불고기덮밥|치킨마요|참치마요|돈까스|돈가스|오므라이스|비빔밥|순두부|김치찌개|된장찌개|부대찌개|닭갈비|떡볶이|라볶이|김밥|샌드위치|삼각김밥|컵밥|도시락|우동|짜장면|짬뽕|쌀국수|국밥|파스타|햄버거|토스트|만두|샐러드/;
+const POPL=/삼각김밥|샌드위치|닭가슴살|그릭요거트|프로틴바|맥반석|두유|^우유\(|고구마|샐러드|김밥|토스트/;
+const nice=n=>n.replace(/\([^)]*\)$/,'').replace(/(닭가슴살)(?=[가-힣])/,'$1 ');
+let gSeed=0,gCache=null;
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuf=(arr,seed)=>{const r=rng(seed),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function refreshGuide(){gSeed++;renderTop()}
+function cachedMenus(key,fn){const nm=a=>a.map(x=>x.n).sort().join('|');if(gCache&&gCache.key==key&&gCache.seed==gSeed)return gCache.items;const items=fn(gCache&&gCache.key==key?nm(gCache.items):'');gCache={key,seed:gSeed,items};return items}
+function guideMenus(rem,w0,i,mode,seed=gSeed,avoid=''){const K=[4,4,9],target=Math.max(300,Math.min(rem,800)),R=/곱빼기|라지|\(1\/2인분\)/,w=w0.map((v,j)=>v*(j==i?3:1));
+const sc=x=>w.reduce((a,wi,j)=>a+wi*x.g[j]*K[j]/Math.max(1,x.k),0)*Math.sqrt(Math.min(1,x.k/Math.min(target,450)));
+const dist=x=>{const t=x.g[0]*4+x.g[1]*4+x.g[2]*9||1;return Math.abs(x.g[0]*4/t*100-55)+Math.abs(x.g[1]*4/t*100-18)+Math.abs(x.g[2]*9/t*100-27)};
+let pool=DB.filter(x=>x.b&&!R.test(x.n)&&x.c!='cafe'&&x.c!='dsrt'&&(POPM.test(x.n)||POPL.test(x.n)||/바나나|삶은달걀|맥반석|오트밀|연두부|두부/.test(x.n)));
+if(mode==1)pool=pool.filter(x=>x.k>=60&&x.k<=300&&/샐러드|닭가슴살|달걀|맥반석|그릭요거트|두부|바나나|고구마|두유|김밥|오트밀/.test(x.n)).sort((a,b)=>Math.abs(a.k-160)-Math.abs(b.k-160));
+else if(mode==2)pool=pool.filter(x=>x.k>=150&&x.k<=450).sort((a,b)=>dist(a)-dist(b));
+else pool=pool.filter(x=>x.k>=100&&x.k<=target+150).sort((p,q)=>sc(q)-sc(p));
+const pick=cand=>{const out=[],cnt={},seen=new Set();for(const x of cand){if(seen.has(x.n)||(cnt[x.c]||0)>=2)continue;seen.add(x.n);cnt[x.c]=(cnt[x.c]||0)+1;out.push({n:x.n,k:x.k,g:x.g});if(out.length>=4)break}
+if(out.length<4)for(const x of cand){if(seen.has(x.n))continue;seen.add(x.n);out.push({n:x.n,k:x.k,g:x.g});if(out.length>=4)break}return out};
+if(!seed)return pick(pool);const top=pool.slice(0,Math.min(pool.length,28));let out=pick(shuf(top,seed)),t=0;while(out.map(x=>x.n).sort().join('|')==avoid&&t++<6)out=pick(shuf(top,seed+t*97));return out}
+function rxRes(c){const r=c.eat/c.rec,rem=c.rec-c.eat,th=c.th,ths=Math.round(th*10)/10,a=th>=6?0:th>=3?1:2,act=['높음','보통','여유'][a],pct=Math.round(r*100),ms=macroState(c);let i=1;[0,2].forEach(j=>{if(ms.w[j]>ms.w[i])i=j});const gs=Math.max(0,Math.round(ms.T[i]-ms.e[i]));
+const base={rem,ths,act,pct,i,gs,ms};
+if(r<.8)return{...base,lv:1,chip:'섭취 부족',badge:`앞으로 약 ${rem} kcal 더 섭취 필요`,m:[`오늘 주요 일정이 ${ths}시간으로 활동 소모가 큰 편인데 섭취 열량이 부족해요. 14시 이후 일정 전 탄수화물과 단백질을 꼭 보충해 주세요.`,`오늘 주요 일정이 ${ths}시간으로 보통 강도인데 섭취 열량이 아직 부족해요. 다음 식사에서 탄수화물·단백질을 골고루 채워 주세요.`,'오늘은 주요 일정이 적어 활동 소모가 낮은 편이지만 섭취 열량이 아직 목표에 못 미쳐요. 끼니를 거르지 말고 가볍게라도 챙겨 주세요.'][a]};
+if(r<=1.1){const lack=ms.w[i]>=.35?i:null;return{...base,lv:2,lack,chip:'적정 달성',ok:1,badge:`권장량의 ${pct}% 달성`,m:[`주요 일정 ${ths}시간의 빡빡한 활동량에 맞춰 열량을 알맞게 채웠어요. 일정 중간에 수분 보충만 잊지 마세요.`,'주요 일정 활동량에 맞게 식단이 균형 잡혀 있어요. 지금 같은 리듬을 유지하세요.','일정이 여유로운 날에 맞춰 적당히 드셨어요. 남는 시간에 가벼운 활동을 더하면 더 좋아요.'][a]+(lack!==null?` 다만 ${NN[lack]} 비율은 조금 낮은 편이에요.`:'')}}
+return{...base,lv:3,chip:'초과 섭취',badge:`권장량보다 약 ${c.eat-c.rec} kcal 초과`,m:[`주요 일정이 ${ths}시간으로 바쁘지만 섭취 열량이 목표를 넘었어요. 남은 끼니는 가볍게 조절하고 수분을 충분히 챙겨 주세요.`,'주요 일정 활동량에 비해 열량이 조금 많았어요. 남은 끼니는 샐러드·두부 위주로 줄여 보세요.','오늘은 주요 일정이 적어 활동 소모가 낮은 편이에요. 남은 끼니는 가벼운 단백질·채소 위주로 조절해 보세요.'][a]}}
+const SLN={1:'체력 방전 위기',2:'피로 누적 & 리듬 주의',3:'과다 수면 & 각성 회복',4:'고강도 일정 집중',5:'최상의 컨디션 밸런스'};
+const SLG={1:'에너지 보존 & 최소 과업 수행',2:'낮잠 통제 & 밤잠 시간 앞당기기',3:'수면 관성 타파 & 생체 시계 유지',4:'골든타임 활용 & 우선순위 돌파',5:'자기계발 및 리듬 강화'};
+const SLM={1:'🚨 심각한 수면 부족에 빡빡한 일정까지 겹쳤어요. 인지력과 집중력이 크게 떨어질 수 있으니 오늘은 필수 일정과 핵심 할 일 1개만 소화하고, 밤샘은 피한 채 일찍 잠자리에 드세요.',
+2:'😴 수면 부채가 쌓였거나 낮잠 비중이 커서 생체 리듬이 흔들리고 있어요. 14시 이후 집중력을 위해 20분 이내의 짧은 파워 낮잠만 활용하고, 오늘 밤 취침 시간을 평소보다 앞당겨 보세요.',
+'3a':'🥱 9시간 이상 길게 주무셔서 오히려 몸이 무겁고 멍한 ‘수면 관성’이 올 수 있어요. 햇볕을 쬐며 가볍게 스트레칭해 뇌를 깨운 뒤 일정을 시작하고, 오늘은 낮잠을 꼭 피하세요.',
+'3b':'🥱 충분한 휴식을 넘어 과다 수면을 취했어요! 밤에 잠이 안 오는 걸 막으려면 가벼운 산책으로 몸을 움직이고, 오늘 밤은 평소 취침 시간에 맞춰 잠자리에 드세요.',
+4:'🔥 충분한 수면으로 충전된 에너지를 빡빡한 일정에 쏟아붓는 날이에요! 뇌 각성도가 가장 높은 09~14시 골든타임에 난이도 높은 과제나 업무를 먼저 처리하세요.',
+'5a':'✨ 적정 수면과 여유 있는 일정이 좋은 균형을 이루고 있어요! 맑은 컨디션으로 미뤄뒀던 자기계발이나 30분 유산소 운동을 실천해 보세요.',
+'5b':'✨ 몸도 마음도 여유로운 완벽한 재충전의 날이에요! 낮 동안 햇볕을 충분히 쬐어두면 오늘 밤에도 꿀잠 리듬을 이어갈 수 있어요.'};
+function slRes(c){const t=c.sl,th=c.th,n=c.nt,p=c.np;
+if(t===null)return{lv:0,m:'✏️ 건강 탭에서 밤잠과 낮잠 시간을 입력하면, 오늘 주요 일정에 맞춘 수면 관리 가이드를 알려 드려요.'};
+if(t<4||(t<6&&th>=6))return{lv:1,m:SLM[1]};
+if((n<5&&p>=1.5)||(t>=4&&t<6&&th<6))return{lv:2,m:SLM[2]};
+if(t>=9)return{lv:3,m:th>=1?SLM['3a']:SLM['3b']};
+return th>=6?{lv:4,m:SLM[4]}:{lv:5,m:th>=1?SLM['5a']:SLM['5b']}}
+function nutGuide(c){const T='🍱 오늘 일정 대비 식단 밸런스 <button class="info" onclick="openInfo(\'cal\')" aria-label="식사 관리 가이드 상세 기준 보기">ⓘ</button>';if(!c.rec)return gbox(T,'',`<p>🧸 건강 탭에서 신체 프로필을 저장하면, 오늘 주요 일정과 섭취량을 비교한 식단 밸런스를 알려 드려요.</p>`)+mealGuide(c);
+const r=rxRes(c);return gbox(T,`섭취율 ${r.pct}%`,`${r.lv==3?`<div class="nbw"><span class="nb">${r.badge}</span></div>`:''}<p>${r.m}</p>`,r.ok)+mealGuide(c)}
+function mealGuide(c){if(!c.rec)return gbox('🥗 식단 가이드','',`<p>건강 탭에서 신체 프로필을 저장하면 부족한 영양소에 맞는 메뉴를 알려 드려요.</p>`,0,'sub');const T='🥗 식단 가이드 <button class="info" onclick="refreshGuide()" aria-label="추천 메뉴 새로고침" title="다른 메뉴 추천">🔄</button>';if(!c.rec)return gbox(T,'',`<p>건강 탭에서 신체 프로필을 저장하면 부족한 영양소에 맞는 메뉴를 알려 드려요.</p>`,0,'sub');
+const r=rxRes(c),w=r.ms.w;let st,items;
+if(r.lv==1){st=NN[r.i]+' 부족';items=cachedMenus('1|'+r.i,av=>guideMenus(r.rem,w,r.i,0,gSeed,av))}
+else if(r.lv==2&&r.lack!==null){st=NN[r.lack]+' 부족';items=cachedMenus('2|'+r.lack,av=>guideMenus(Math.max(r.rem,300),w,r.lack,0,gSeed,av))}
+else if(r.lv==2){st='적정 균형';items=cachedMenus('2|b',av=>guideMenus(300,w,r.i,2,gSeed,av))}
+else{st='열량 초과 · 가벼운 식단';items=cachedMenus('3|x',av=>guideMenus(300,w,r.i,1,gSeed,av))}
+return gbox(T,st,`<div class="gl">${items.map(x=>`<div>${esc(x.n)} - ${x.k}kcal<span class="gm">탄 ${x.g[0]} · 단 ${x.g[1]} · 지 ${x.g[2]}g</span></div>`).join('')}</div>`,r.lv==2&&r.lack===null,'sub')}
+function balGuide(c){const r=slRes(c);return gbox('🌙 오늘 일정 대비 수면 밸런스 <button class="info" onclick="openInfo(\'sleep\')" aria-label="수면 관리 가이드 상세 기준 보기">ⓘ</button>',r.lv?`${r.lv}단계 · ${SLN[r.lv]}`:'',`<p>${r.m}</p>`,r.lv>=4)+cafGuide(sel)}
+function closeMd(){$('md').innerHTML=''}
+function infoModal(title,body){$('md').innerHTML=`<div class="mod" onclick="if(event.target===this)closeMd()"><div class="infom"><div class="hdr"><h2>${title}</h2><button class="x" onclick="closeMd()" aria-label="닫기">✕</button></div>${body}</div></div>`}
+const lgi=(col,n)=>`<span class="lgi"><i style="background:${col}"></i>${n}</span>`;
+const tbl=(rows,cur)=>`<table class="tb"><tr><th>구분</th><th>판정 기준</th><th>안내 내용</th></tr>${rows.map((r,i)=>`<tr class="${cur==i+1?'cur':''}"><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`;
+function openInfo(k){if(k=='rec')return recInfo();if(k=='caf')return cafInfo();if(k=='cafrec')return cafRecInfo();if(k=='prof')return profInfo();const c=calc(sel),hs=Math.round(c.th*10)/10,dn=DAYS[wd(sel)]+'요일';
+const note='<p class="mu" style="font-size:11.5px;margin:8px 0 0">※ 주간 고정 일정과 일일 일정 중 학업 일정(공부·과제 +60, 시험 +80 kcal/시간)을 합산해 계산해요.</p>';
+if(k=='cal'){const mk=macroKcal(c.h),tot=mk.carb+mk.fat+mk.pro,pc=v=>tot?` ${Math.round(v/tot*100)}%`:'';
+const rows=[['부족 🪫','섭취율 80% 미만','주요 일정 강도와 함께 비교해 안내해요. 바쁜 날(6시간 이상)은 14시 이후 일정 전 탄수화물·단백질 보충, 여유로운 날은 끼니를 거르지 않도록 알려줘요.'],['적정 🥗','섭취율 80% ~ 110%','주요 일정 활동량에 맞게 채운 상태예요. 특정 영양소 비율이 낮으면 그 점도 함께 알려줘요.'],['초과 🚶','섭취율 110% 초과','바쁜 날은 남은 끼니를 가볍게 + 수분, 여유로운 날은 가벼운 단백질·채소 위주로 조절하도록 안내해요.']];
+infoModal('🍽️ 식사 관리 가이드 상세 기준',`<h3 class="sec">① 내 칼로리 상세 내역</h3>${c.rec?`<div class="fbox"><b>최종 권장 칼로리</b> = 기본 권장 칼로리 + 주요 일정 활동 소모 칼로리<div class="num">${c.rec} kcal = ${c.rec-c.burn} kcal + ${c.burn} kcal</div></div><ul class="kv"><li>기본 권장 칼로리: 기초대사량 ${c.bmr}kcal × 1.2</li><li>${dn} 주요 일정 총 시간: <b>${hs}시간</b> <span class="mu">(수업 +50 · 동아리·기타 +100 · 알바 +180 · 공부·과제 +60 · 시험 +80 kcal/시간)</span></li><li>현재 섭취율: <b>${Math.round(c.eat/c.rec*100)}%</b> <span class="mu">(${c.eat} / ${c.rec} kcal)</span></li><li>영양소 목표 비율: 탄수화물 55% · 단백질 18% · 지방 27% <span class="mu">(탄단지 미상 칼로리는 제외)</span></li></ul>`:'<p class="mu">건강 탭에서 신체 프로필을 저장하면 계산 내역이 보여요.</p>'}<p class="mu" style="margin:10px 0 4px;font-size:12px">게이지 색상 범례 (먹은 음식의 칼로리 비율)</p><div class="lg">${lgi(CLR.carb,'세이지 민트 = 탄수화물'+pc(mk.carb))}${lgi(CLR.fat,'피치 = 지방'+pc(mk.fat))}${lgi(CLR.pro,'베이지 = 단백질'+pc(mk.pro))}${lgi(CLR.unk,'회색 = 탄단지 미상 칼로리 ('+Math.round(mk.unk)+'kcal)')}</div><p class="mu" style="font-size:11.5px;margin:6px 0 0">탄단지를 입력하지 않은 음식은 영양소 비율 계산에서 빼고, 칼로리만 회색 구간으로 따로 보여요.</p><h3 class="sec">② 식단 밸런스 판정 기준</h3><p class="mu" style="font-size:12px;margin:0 0 6px">활동 강도 = 오늘 주요 일정 시간 (6시간 이상 높음 · 3~6시간 보통 · 3시간 미만 여유). 부족한 영양소와 추천 메뉴 5개는 🥗 식단 가이드 박스에 대학생이 자주 먹는 메뉴 위주로 보여줘요.</p>${tbl(rows,c.rec?rxRes(c).lv:0)}${note}`)}
+else{const g=k=>`<b>🎯 목표</b> ${SLG[k]}<br>`;
+const rows=[['1단계 🚨 체력 방전 위기','총 수면 4시간 미만, 또는 (총 수면 6시간 미만 & 주요 일정 6시간 이상)',g(1)+SLM[1]],['2단계 😴 피로 누적 & 리듬 주의','1단계 제외 · (밤잠 5시간 미만 & 낮잠 1.5시간 이상) 또는 (총 수면 4~6시간 미만 & 주요 일정 6시간 미만)',g(2)+SLM[2]],['3단계 🥱 과다 수면 & 각성 회복','총 수면 9시간 이상',g(3)+'<b>주요 일정 1시간 이상</b> → '+SLM['3a']+'<br><b>주요 일정 0시간(휴일)</b> → '+SLM['3b']],['4단계 🔥 고강도 일정 집중','총 수면 6~9시간 미만 & 주요 일정 6시간 이상',g(4)+SLM[4]],['5단계 ✨ 최상의 컨디션 밸런스','총 수면 6~9시간 미만 & 주요 일정 6시간 미만',g(5)+'<b>주요 일정 1~5시간</b> → '+SLM['5a']+'<br><b>주요 일정 0시간(휴일)</b> → '+SLM['5b']]];
+const lv=slRes(c).lv;
+infoModal('🌙 수면 관리 가이드 상세 기준',`<h3 class="sec">① 내 수면 상세 내역</h3><div class="fbox"><b>총 수면량</b> = 밤잠 시간 + 낮잠 시간<div class="num">${c.sl===null?'아직 입력하지 않았어요':`${c.nt}시간 + ${c.np}시간 = ${c.sl}시간`}</div></div><ul class="kv"><li>${dn} 주요 일정 총 시간: <b>${hs}시간</b></li><li>권장 수면: 7~8시간 <span class="mu">(게이지는 8시간 기준)</span></li></ul><p class="mu" style="margin:10px 0 4px;font-size:12px">게이지 색상 범례</p><div class="lg">${lgi(CLR.night,'세이지 민트 = 밤잠')}${lgi(CLR.nap,'피치 베이지 = 낮잠')}</div><h3 class="sec">② 오늘 일정 대비 수면 밸런스 판정 기준 (5단계)</h3><table class="tb"><tr><th>단계</th><th>판정 기준</th><th>목표 · 안내 멘트</th></tr>${rows.map((r,i)=>`<tr class="${lv==i+1?'cur':''}"><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table><p class="mu" style="font-size:11.5px;margin:8px 0 0">※ 위에서부터 순서대로 판정해요(1단계 → 5단계). 먼저 맞는 단계의 안내가 표시돼요.</p>${note}`)}}
+function todoCard(){const row=x=>`<div class="li"><label><input type="checkbox" ${x.done?'checked':''} onchange="${x.ev?`togEv('${x.d}','${x.id}')`:`togTodo('${x.id}')`}"> <span style="${x.done?'text-decoration:line-through;opacity:.5':''}">${esc(x.n)}</span> ${x.ev?`<span class="badge">⏰ ${x.s}~${x.e}</span>`:''} <span class="mu">${x.d!=sel?x.d.slice(5):''}</span></label><span><button class="btn sm" onclick="${x.ev?`goEv('${x.d}','${x.id}')`:`editTodo('${x.id}')`}">✏️</button> <button class="btn sm dg" onclick="${x.ev?`delEv('${x.d}','${x.id}')`:`delTodo('${x.id}')`}">🗑️</button></span></div>`;
+const cur=[...(S.ev[sel]||[]).map(e=>({...e,ev:1,d:sel})).sort((a,b)=>a.s.localeCompare(b.s)),...S.todos.filter(t=>t.due==sel).map(t=>({...t,d:sel}))];
+return`<div class="card"><div class="row" style="justify-content:space-between"><h2>📝 일일 To-Do List</h2><button class="btn pr" onclick="openAdd()">+ 일정 추가</button></div>
+${cur.length?cur.map(row).join(''):'<p class="mu">이 날의 할 일이 아직 없어요 🍃 [+ 일정 추가]로 등록해 보세요.</p>'}</div>`}
+function openAdd(){$('md').innerHTML=`<div class="mod"><div><h2>➕ ${sel==today?'오늘':sel} 일정 추가</h2><label>이름</label><input id="nn" placeholder="예: 팀플 회의, 과제 제출">
+<label>종류</label><select id="nk">${KINDS.map(k=>`<option>${k}</option>`).join('')}</select>
+<label>날짜</label><input id="nd" type="date" value="${sel}">
+<label style="display:flex;gap:6px;align-items:center;color:var(--tx)"><input id="nu" type="checkbox" style="width:auto" onchange="togTime()"> ⏳ 시간 미정 (To-Do 목록에만 추가)</label>
+<div id="tm"><label>시작 · 종료 시간</label><div class="row"><input id="ns" type="time" value="18:00" style="flex:1"><input id="ne" type="time" value="19:00" style="flex:1"></div></div>
+<div id="hh" hidden><label>예상 소요 시간(시간)</label><input id="nh" type="number" min="0.5" step="0.5" value="1"></div>
+<div id="nerr" style="color:var(--bad);font-size:12px;margin-top:8px"></div><div class="row" style="margin-top:14px"><button class="btn pr" onclick="addItem()">💾 저장</button><button class="btn" onclick="$('md').innerHTML=''">취소</button></div></div></div>`}
+function baseCard(){const L=S.base||[];const row=x=>`<div class="li"><label><input type="checkbox" ${x.done?'checked':''} onchange="togBase('${x.id}')"> <span style="${x.done?'text-decoration:line-through;opacity:.5':''}">${esc(x.n)}</span></label><span><button class="btn sm" onclick="editBase('${x.id}')">✏️</button> <button class="btn sm dg" onclick="delBase('${x.id}')">🗑️</button></span></div>`;
+return`<div class="card"><div class="row" style="justify-content:space-between"><h2>📌 기본 To-Do List</h2><button class="btn pr" onclick="openBase()">+ 할 일 추가</button></div>
+${L.length?L.map(row).join(''):'<p class="mu">아직 등록된 항목이 없어요 🌱 [+ 할 일 추가]로 등록해 보세요. 날짜를 바꿔도 사라지지 않는 상시 체크리스트예요.</p>'}</div>`}
+function openBase(){$('md').innerHTML=`<div class="mod"><div><h2>➕ 기본 할 일 추가</h2><label>내용</label><input id="bn" placeholder="예: 영양제 챙기기, 물 2L 마시기" maxlength="60" onkeydown="if(event.key==='Enter')addBase()"><div id="bnerr" style="color:var(--bad);font-size:12px;margin-top:8px"></div><div class="row" style="margin-top:14px"><button class="btn pr" onclick="addBase()">💾 저장</button><button class="btn" onclick="$('md').innerHTML=''">취소</button></div></div></div>`;$('bn').focus()}
+function addBase(){const n=$('bn').value.trim();if(!n){$('bnerr').textContent='😢 내용을 입력해 주세요.';return}(S.base=S.base||[]).push({id:uid(),n,done:0});save();$('md').innerHTML='';render()}
+function togBase(id){const x=S.base.find(b=>b.id==id);x.done=!x.done;save();render()}
+function delBase(id){S.base=S.base.filter(b=>b.id!=id);save();render()}
+function editBase(id){const x=S.base.find(b=>b.id==id);modal('기본 할 일 수정',[['n','내용']],x,o=>{x.n=o.n.trim()},()=>{S.base=S.base.filter(b=>b.id!=id)})}
+function togTime(){const u=$('nu').checked;$('tm').hidden=u;$('hh').hidden=!u}
+function addItem(){const n=$('nn').value.trim(),d=$('nd').value||sel,k=$('nk').value;if(!n){$('nerr').textContent='😢 이름을 입력해 주세요.';return}
+if($('nu').checked)S.todos.push({id:uid(),n,due:d,h:+$('nh').value||1,done:0,k});else{const a=$('ns').value,b=$('ne').value;if(!a||!b||a>=b){$('nerr').textContent='😢 종료 시간을 시작보다 늦게 설정해 주세요.';return}(S.ev[d]=S.ev[d]||[]).push({id:uid(),t:'변동',k,n,s:a,e:b})}
+save();$('md').innerHTML='';render()}
+function togEv(d,id){const e=S.ev[d].find(x=>x.id==id);e.done=!e.done;save();render()}
+function delEv(d,id){S.ev[d]=S.ev[d].filter(x=>x.id!=id);save();render()}
+function goEv(d,id){sel=d;editEv(id)}
+function editTodo(id){const t=S.todos.find(x=>x.id==id);if(!t)return;modal('할 일 수정',[['n','일정 이름'],['k','종류',KINDS.map(v=>[v,v])],['due','날짜','','date']],t,o=>{Object.assign(t,o)},()=>{S.todos=S.todos.filter(x=>x.id!=id)})}
+function delFixed(id){S.fixed=S.fixed.filter(f=>f.id!=id);save();render()}
+// ---- 동작 ----
+let lastMeal=(h=>h<10?'아침':h<15?'점심':h<21?'저녁':'간식')(new Date().getHours());
+const MEALS=['아침','점심','저녁','간식'],mealOpts=()=>MEALS.map(v=>`<option ${v==lastMeal?'selected':''}>${v}</option>`).join(''),svNum=v=>{const x=+v;return x>0&&x<=10?Math.round(x*100)/100:null},svName=(n,sv)=>sv==1?n:`${n} (${sv}인분)`;
+let SR=[];
+function openSearch(){$('md').innerHTML=`<div class="mod"><div style="max-width:440px;max-height:90vh;overflow:auto"><h2>🔍 스마트 음식 검색</h2><p class="mu" style="margin:0 0 8px;font-size:12px">내장 음식 ${DB.filter(x=>x.b).length}종${(S.custom||[]).length?` + 내 음식 ${S.custom.length}개`:''}. 먹은 양(인분)을 정하면 칼로리가 자동으로 계산돼요.</p>
+<div class="row"><select id="meal" style="width:auto" onchange="lastMeal=this.value">${mealOpts()}</select><span class="row" style="gap:6px;flex-wrap:nowrap">먹은 양 <input id="sv" type="number" min="0.1" max="10" step="0.5" value="1" style="width:76px" oninput="svHint()"> 인분</span></div>
+<div class="row" style="margin-top:6px">${[0.5,1,1.5,2].map(v=>`<button class="btn sm" onclick="$('sv').value=${v};svHint()">${v}인분</button>`).join('')}</div>
+<div style="margin-top:8px"><input id="fs" placeholder="음식 이름 검색 (예: 김치찌개)" autocomplete="off"><div id="sgl" class="sgl" style="display:none;position:static;margin-top:6px"></div></div>
+<div id="fmsg" style="font-size:12px;margin-top:8px;min-height:16px"></div>
+<div class="row" style="margin-top:8px"><span class="mu">목록에 없다면</span><button class="btn sm pr" onclick="openFood()">+ 목록에 없는 음식 직접 등록</button></div>
+<div class="row" style="margin-top:14px"><button class="btn" onclick="$('md').innerHTML=''">닫기</button></div></div></div>`;bindSearch()}
+function svHint(){const i=$('fs');if(i&&i.value.trim()&&i.oninput)i.oninput()}
+function bindSearch(){const i=$('fs'),l=$('sgl');i.oninput=()=>{const q=i.value.trim().replace(/\s/g,'');if(!q){l.style.display='none';return}const sv=svNum($('sv').value)||1,pool=[...(S.custom||[]).map(x=>({...x,c:'cus',cu:1})),...DB];SR=pool.filter(x=>x.n.replace(/\s/g,'').includes(q)).slice(0,12);
+l.innerHTML=SR.length?SR.map((x,j)=>{const k=Math.round(x.k*sv),g=x.cu?(x.u?null:x.g.map(v=>Math.round(v*sv*10)/10)):macro(k,x.c);return`<div data-j="${j}"><span>${esc(x.n)} <span class="mu" style="font-size:11px">${x.cu?'⭐ 내 음식':CATN[x.c]}</span></span><span style="text-align:right"><b>${k}kcal</b>${sv!=1?`<span class="mu" style="font-size:10px"> (1인분 ${x.k})</span>`:''}<br><span class="mu" style="font-size:10px">${g?`탄 ${g[0]} · 단 ${g[1]} · 지 ${g[2]}g`:'탄단지 미상'}</span>${x.cu?` <button class="btn sm dg" data-del="${x.id}" aria-label="내 음식 삭제">🗑️</button>`:''}</span></div>`}).join(''):'<div class="mu">검색 결과가 없어요. 아래 [+ 목록에 없는 음식 직접 등록]을 눌러 보세요.</div>';
+l.style.display='block';l.querySelectorAll('[data-j]').forEach(e=>e.onclick=ev=>{const d=ev.target.closest('[data-del]');if(d){S.custom=S.custom.filter(y=>y.id!=d.dataset.del);save();i.oninput();return}addServing(SR[+e.dataset.j])})};i.focus()}
+function addServing(x){const sv=svNum($('sv').value),m=$('fmsg');if(!sv){m.style.color='var(--bad)';m.textContent='😢 먹은 양을 0.1~10인분 사이로 입력해 주세요.';return}const k=Math.round(x.k*sv);
+if(x.cu)addFood(svName(x.n,sv),k,'cus',x.u?null:x.g.map(v=>Math.round(v*sv*10)/10),lastMeal,x.u);else addFood(svName(x.n,sv),k,x.c,null,lastMeal);
+m.style.color='var(--tx)';m.textContent=`✅ ${svName(x.n,sv)} ${k}kcal을 ${lastMeal}에 추가했어요!`}
+function addFood(n,k,c,g,m,u){sh(sel).foods.push({n,k,c,g:u?null:(g||macro(k,c)),m:m||lastMeal,u:u?1:0});save();render()}
+function openFood(){$('md').innerHTML=`<div class="mod"><div style="max-height:90vh;overflow:auto"><h2>➕ 목록에 없는 음식 직접 등록</h2>
+<label>음식 이름 (필수)</label><input id="cfn" placeholder="예: 엄마표 김치볶음밥" maxlength="40">
+<label>칼로리 (필수, 1인분 기준 kcal)</label><input id="cfk" type="number" min="0" max="5000" placeholder="예: 550">
+<label>먹은 양 (인분)</label><input id="cfs" type="number" min="0.1" max="10" step="0.5" value="1">
+<label>식사 시간</label><select id="cfm">${mealOpts()}</select>
+<label>탄수화물 · 단백질 · 지방 (선택, 1인분 기준 g)</label><div class="row"><input id="cf0" type="number" min="0" placeholder="탄수화물" style="flex:1;min-width:0"><input id="cf1" type="number" min="0" placeholder="단백질" style="flex:1;min-width:0"><input id="cf2" type="number" min="0" placeholder="지방" style="flex:1;min-width:0"></div>
+<label class="ck"><input id="cfu" type="checkbox" onchange="cfToggle()"> 탄단지를 모름 / 입력 안 함</label>
+<p class="mu" style="font-size:11px;margin:4px 0 0">탄단지를 비우면 영양 비율 계산에서는 빼고, 칼로리 게이지에는 회색(탄단지 미상)으로 표시돼요. 등록한 음식은 다음부터 검색에서 ⭐ 내 음식으로 다시 찾을 수 있어요.</p>
+<div id="cferr" style="color:var(--bad);font-size:12px;margin-top:8px"></div>
+<div class="row" style="margin-top:14px"><button class="btn pr" onclick="saveFood()">💾 등록하고 식단에 추가</button><button class="btn" onclick="$('md').innerHTML=''">취소</button></div></div></div>`;$('cfn').focus()}
+function cfToggle(){const on=$('cfu').checked;['cf0','cf1','cf2'].forEach(id=>{$(id).disabled=on;if(on)$(id).value=''})}
+function saveFood(){const n=$('cfn').value.trim(),kv=$('cfk').value,k=+kv,sv=svNum($('cfs').value),e=$('cferr');
+if(!n){e.textContent='😢 음식 이름을 입력해 주세요.';return}
+if(kv===''||!(k>=0)||k>5000){e.textContent='😢 칼로리를 0~5000 사이 숫자로 입력해 주세요.';return}
+if(!sv){e.textContent='😢 먹은 양을 0.1~10인분 사이로 입력해 주세요.';return}
+const v=[0,1,2].map(i=>$('cf'+i).value);let g=($('cfu').checked||v.every(x=>x===''))?null:v.map(x=>Math.max(0,Math.round((+x||0)*10)/10));if(g&&g[0]*4+g[1]*4+g[2]*9<=0)g=null;
+const u=g?0:1,k1=Math.round(k);S.custom=S.custom||[];const ex=S.custom.find(x=>x.n==n);if(ex){ex.k=k1;ex.g=g;ex.u=u}else S.custom.push({id:uid(),n,k:k1,g,u});
+lastMeal=$('cfm').value;addFood(svName(n,sv),Math.round(k1*sv),'cus',g?g.map(x=>Math.round(x*sv*10)/10):null,lastMeal,u);$('md').innerHTML=''}
+function delFood(i){sh(sel).foods.splice(i,1);save();render()}
+function saveHl(){const h=sh(sel),n=$('sn').value,p=$('sp').value;h.night=n;h.nap=p;h.sleep=(n===''&&p==='')?'':String(Math.round(((+n||0)+(+p||0))*10)/10);save();render()}
+function slTot(){const n=+$('sn').value||0,p=+$('sp').value||0;$('stot').textContent='총 수면 '+Math.round((n+p)*10)/10+'시간 (밤잠 + 낮잠)'}
+function saveProf(){const h=+$('ph').value,w=+$('pw').value,a=+$('pa').value;if(!h||!w||!a)return;const log=(S.prof&&S.prof.log||[]).filter(l=>l.d!=today);log.push({d:today,w});S.prof={h,w,age:a,sex:$('ps').value,log};save();render()}
+function addTodo(){const n=$('tn').value.trim();if(!n)return;S.todos.push({id:uid(),n,due:$('td').value||sel,h:+$('th').value||1,done:0});save();render()}
+function togTodo(id){const t=S.todos.find(x=>x.id==id);t.done=!t.done;save();render()}
+function delTodo(id){S.todos=S.todos.filter(x=>x.id!=id);save();render()}
+function modal(title,fields,vals,ok,del){$('md').innerHTML=`<div class="mod"><div><h2>${title}</h2>${fields.map(f=>`<label>${f[1]}</label>${f[2]?`<select id="m_${f[0]}">${f[2].map(o=>`<option value="${o[0]}" ${o[0]==vals[f[0]]?'selected':''}>${o[1]}</option>`).join('')}</select>`:`<input id="m_${f[0]}" type="${f[3]||'text'}" value="${esc(vals[f[0]]??'')}">`}`).join('')}<div id="m_err" style="color:var(--bad);font-size:12px;margin-top:8px"></div><div class="row" style="margin-top:14px"><button class="btn pr" id="m_ok">💾 저장</button><button class="btn" onclick="$('md').innerHTML=''">취소</button>${del?'<button class="btn dg" id="m_del">삭제</button>':''}</div></div></div>`;
+$('m_ok').onclick=()=>{const o={};fields.forEach(f=>o[f[0]]=$('m_'+f[0]).value);if(!o.n.trim()||o.s>=o.e){$('m_err').textContent=fields.some(f=>f[0]=='s')?'😢 이름을 입력하고, 종료 시간을 시작보다 늦게 설정해 주세요.':'😢 내용을 입력해 주세요.';return}ok(o);save();$('md').innerHTML='';render()};if(del)$('m_del').onclick=()=>{del();save();$('md').innerHTML='';render()}}
+function editFixed(id,d,s){const x=id?S.fixed.find(f=>f.id==id):{d:d??0,s:s||'09:00',e:s?fm(t2m(s)+60):'10:00',t:'수업',n:''};
+modal(id?'고정 일정 수정':'고정 일정 추가',[['n','일정 이름'],['d','요일',ORD.map(i=>[i,DAYS[i]+'요일'])],['t','유형',['수업','동아리','알바','기타'].map(v=>[v,v])],['col','색상',PAL],['s','시작','','time'],['e','종료','','time']],x,o=>{o.d=+o.d;if(id)Object.assign(x,o);else S.fixed.push({id:uid(),...o})},id?()=>{S.fixed=S.fixed.filter(f=>f.id!=id)}:null)}
+function editEv(id){const L=S.ev[sel]||[],x=id?L.find(f=>f.id==id):{s:'18:00',e:'19:00',k:'사적 약속',n:''};
+modal(id?'일정 수정':sel+' 일정 추가',[['n','일정 이름'],['k','종류',KINDS.map(v=>[v,v])],['s','시작','','time'],['e','종료','','time']],x,o=>{if(id)Object.assign(x,o);else(S.ev[sel]=S.ev[sel]||[]).push({id:uid(),t:'변동',...o})},id?()=>{S.ev[sel]=L.filter(f=>f.id!=id)}:null)}
+
+// ===== 커피 · 카페인 =====
+const COFFEE=[{n:'아이스/핫 아메리카노',k:10,g:[1,1,0],cf:150},{n:'카페라떼',k:180,g:[14,9,9],cf:150},{n:'바닐라라떼/돌체라떼',k:250,g:[34,8,9],cf:150},{n:'에너지드링크 1캔',k:110,g:[27,0,0],cf:100,can:1},{n:'디카페인 아메리카노',k:10,g:[1,1,0],cf:5}];
+const PN={am:'12시 이전',pre:'12~14시',post:'14시 이후'},PO={am:1,pre:2,post:3};
+let cfp=(h=>h<12?'am':h<14?'pre':'post')(new Date().getHours());
+function addCoffee(i){const x=COFFEE[i],at=new Date().toTimeString().slice(0,5);sh(sel).foods.push({n:x.can?x.n:x.n+' (355ml)',k:x.k,c:'cafe',g:x.g.slice(),m:'간식',u:0,cf:x.cf,tp:cfp,at});save();render()}
+function cafOf(h){const L=h.foods.filter(f=>f.cf!==undefined),C=L.filter(f=>f.cf>=50);let last=null;C.forEach(f=>{if(!last||PO[f.tp]>=PO[last])last=f.tp});return{n:C.length,mg:L.reduce((a,f)=>a+f.cf,0),late:C.some(f=>f.tp=='post'),last}}
+function cafRes(cf,t){const n=cf.n,bad=n>=3||cf.late;
+if(t===null)return{i:0,chip:'수면 미입력',m:'건강 탭에서 수면을 입력하면 수면 상태에 맞는 카페인 가이드를 알려 드려요.'};
+if(t<6){if(n==0)return{i:1,chip:'0잔 · 14시 전 한 잔',ok:1,m:'어젯밤 잠이 부족했네요. 오늘 컨디션 회복을 위해 14시 전에 커피 한 잔으로 가볍게 깨워보세요.'};
+return bad?{i:3,chip:'카페인 스톱',m:'피곤해서 카페인을 많이 찾으셨군요. 지금 더 마시면 오늘 밤도 잠들기 어려워요. 이제 카페인은 스톱!'}:{i:2,chip:'1~2잔 · 적정 섭취',ok:1,m:'부족한 잠을 카페인으로 잘 보충했어요. 오늘 밤 꿀잠을 위해 추가 커피는 여기서 멈추고 물을 마셔보세요.'}}
+if(t<=8){if(n==0)return{i:4,chip:'0잔 · 컨디션 좋음',ok:1,m:'컨디션이 좋은 아침이에요! 꼭 마시지 않아도 괜찮지만, 즐기신다면 14시 이전에 한 잔 정도가 적당해요.'};
+return bad?{i:6,chip:'카페인 과다 주의',m:'어제 잘 잤는데 오늘 카페인이 조금 과해요. 오늘 밤 깊은 잠이 방해받지 않도록 지금부터는 카페인을 피해 주세요.'}:{i:5,chip:'1~2잔 · 밸런스 굿',ok:1,m:'수면과 카페인 밸런스가 아주 좋아요! 이 리듬을 유지하려면 14시 이후엔 카페인 대신 허브티나 물을 추천해요.'}}
+return n==0?{i:7,chip:'0잔 · 카페인 프리 도전',ok:1,m:'충분히 주무셔서 에너지가 가득해요! 오늘은 카페인 없이도 거뜬할 거예요. 카페인 없는 하루에 도전해 볼까요?'}:{i:8,chip:'1잔 이상 · 여기까지',ok:1,m:'푹 주무셨는데 습관처럼 커피를 드셨네요! 몸은 이미 깨어 있으니 오늘은 이 한 잔으로 마무리하는 게 좋아요.'}}
+function cafGuide(d){const c=calc(d),cf=cafOf(c.h),r=cafRes(cf,c.sl);return gbox('☕ 카페인 가이드 <button class="info" onclick="openInfo(\'caf\')" aria-label="카페인 가이드 기준 보기">ⓘ</button>',r.chip,`<p>${r.m}</p>`,r.ok,'sub')}
+function cafInfo(){const c=calc(sel),cur=cafRes(cafOf(c.h),c.sl).i,rows=[['수면 부족<br>(6시간 미만)','0잔',cafRes({n:0},5).m],['수면 부족<br>(6시간 미만)','1~2잔 · 모두 14시 이전',cafRes({n:1},5).m],['수면 부족<br>(6시간 미만)','3잔 이상 또는 14시 이후 섭취 포함',cafRes({n:3},5).m],['적정 수면<br>(6~8시간)','0잔',cafRes({n:0},7).m],['적정 수면<br>(6~8시간)','1~2잔 · 모두 14시 이전',cafRes({n:1},7).m],['적정 수면<br>(6~8시간)','3잔 이상 또는 14시 이후 섭취 포함',cafRes({n:3},7).m],['수면 충분/과다<br>(8시간 초과)','0잔',cafRes({n:0},9).m],['수면 충분/과다<br>(8시간 초과)','1잔 이상 (시간 무관)',cafRes({n:1},9).m]];
+infoModal('☕ 카페인 가이드 상세 기준',`<div class="fbox"><b>1잔 = 아메리카노 355ml 환산</b><div class="num" style="font-size:14px">권장 컷오프 = 14시(14:00) 이전</div></div><p class="mu" style="font-size:12px;margin:8px 0 0">라떼·에너지드링크도 1잔으로 세고, 디카페인(5mg)은 잔수에서 빼요. 오늘 수면(밤잠 + 낮잠)과 섭취 잔수·시간대를 조합해 아래 8가지 안내 중 하나를 보여줘요.</p><h3 class="sec">8가지 판정 조건표</h3><table class="tb"><tr><th>수면</th><th>카페인 조건</th><th>안내 멘트</th></tr>${rows.map((r,i)=>`<tr class="${cur==i+1?'cur':''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`)}
+function cafRecInfo(){infoModal('☕ 카페인 기록 안내',`<p style="margin:6px 0 10px;line-height:1.6">355ml(톨 사이즈) 기준이에요. 버튼을 누르면 칼로리·탄단지가 식단에 바로 합산되고, 삭제하면 칼로리와 카페인이 함께 빠져요.</p><table class="tb"><tr><th>음료</th><th>용량</th><th>카페인</th><th>칼로리</th><th>탄 · 단 · 지</th></tr>${COFFEE.map(x=>`<tr><td><b>${x.n}</b></td><td>${x.can?'1캔':'355ml'}</td><td>${x.cf}mg</td><td>${x.k}kcal</td><td>${x.g[0]} · ${x.g[1]} · ${x.g[2]}g</td></tr>`).join('')}</table><p class="mu" style="font-size:11.5px;margin:8px 0 0">1잔 = 아메리카노 355ml 환산 · 일일 카페인 권장 한도 약 400mg · 디카페인(5mg)은 잔수에 포함하지 않아요.</p>`)}
+function profInfo(){const c=calc(sel),p=S.prof;infoModal('🧸 기초대사량 · 권장 칼로리 안내',`<h3 class="sec">① 기초대사량 (BMR)</h3><div class="fbox"><b>미플린-세인트 지어 공식</b><div class="num" style="font-size:14px">남: 10×체중(kg) + 6.25×키(cm) − 5×나이 + 5<br>여: 10×체중(kg) + 6.25×키(cm) − 5×나이 − 161</div></div><h3 class="sec">② 일일 권장 칼로리</h3><div class="fbox"><b>일일 권장 칼로리</b> = 기초대사량 × 1.2(좌식 활동) + 주요 일정 활동<div class="num" style="font-size:14px">수업 +50 · 동아리·기타 +100 · 알바 +180 · 공부·과제 +60 · 시험 +80 kcal/시간</div></div>${p?`<ul class="kv"><li>내 기초대사량: <b>${c.bmr}kcal</b></li><li>오늘 주요 일정 활동: <b>${c.burn}kcal</b> (${Math.round(c.th*10)/10}시간)</li><li>오늘 권장 칼로리: <b>${c.rec}kcal</b></li></ul>`:'<p class="mu" style="font-size:12px;margin-top:8px">신체 프로필을 저장하면 내 수치가 여기에 표시돼요.</p>'}`)}
+function coffeeCard(){const h=gh(sel),cf=cafOf(h),list=h.foods.map((f,i)=>[f,i]).filter(x=>x[0].cf!==undefined);
+return`<div class="card"><h2>☕ ${sel==today?'오늘':sel} 카페인 기록 <button class="info" onclick="openInfo('cafrec')" aria-label="카페인 기록 안내 보기">ⓘ</button> <span class="badge">${cf.n}잔 · ${cf.mg}mg</span></h2>
+<div class="row" style="margin-bottom:8px">${Object.keys(PN).map(k=>`<button class="btn sm${cfp==k?' on':''}" onclick="cfp='${k}';render()">${PN[k]}</button>`).join('')}</div>
+<div class="cfgrid">${COFFEE.map((x,i)=>`<button class="btn cfb" onclick="addCoffee(${i})"><b>${x.n}</b><span class="mu">${x.k}kcal · 카페인 ${x.cf}mg</span></button>`).join('')}</div>
+${list.map(([f,i])=>`<div class="li"><span>☕ ${esc(f.n)}<br><span class="mu" style="font-size:11px">${f.at||''} · ${PN[f.tp]||''} · 카페인 ${f.cf}mg</span></span><span><b>${f.k}</b> kcal <button class="btn sm dg" onclick="delFood(${i})">✕</button></span></div>`).join('')}</div>`}
+
+// ===== 📊 기록 (밸런스 기록 · 10단계 밸런스 캘린더) =====
+const LVCOL=['#F7D2B7','#F6D6BD','#F3DAC4','#EFE0CC','#EAE4D3','#DFDDD6','#D0DFD5','#C0E0D3','#AFDDD0','#9ECFCB'];
+const LVN=['고피로 · 방전','방전 주의','피로 높음','피로 누적','주의','보통','무난','양호','좋음','최적 균형'];
+const txtOn=hex=>{const n=parseInt(hex.slice(1),16);return(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))>135?'#0F172A':'#FFFFFF'};
+let hm=new Date();hm.setDate(1);let rv=today;
+const STEPK=0.04,sgn=v=>(v>0?'+':'')+v;
+function expendOf(c,steps){const sk=Math.round(STEPK*steps),ex=c.bmr+c.burn+sk;return{sk,ex,bal:c.eat-ex}}
+const eKind=b=>b>=-250&&b<=250?'ok':b<-250?(b<=-600?'xdef':b<=-400?'bdef':'mdef'):(b>500?'bex':'mex');
+function balRes(c,steps){const x=expendOf(c,steps),bal=x.bal,n=c.nt,p=c.np,t=c.sl,th=c.th,heavy=th>=6||steps>=12000,e=eKind(bal);
+const s=n<5?'sev':(t>9||(p>=1&&p/t>=.3))?'rhythm':n<6?'short':(n<6.5||n>8.5||(heavy&&n<7))?'mild':'full';
+const T={ok:{full:9,mild:7,rhythm:6,short:6,sev:5},mdef:{full:8,mild:7,rhythm:6,short:5,sev:4},bdef:{full:6,mild:5,rhythm:5,short:4,sev:3},xdef:{full:5,mild:4,rhythm:4,short:3,sev:n<4?1:2},mex:{full:8,mild:7,rhythm:6,short:5,sev:4},bex:{full:7,mild:6,rhythm:5,short:4,sev:3}};
+let lv=T[e][s];if(lv==9&&Math.abs(bal)<=150&&n>=7&&n<=8.5)lv=10;
+const def=e=='mdef'||e=='bdef'||e=='xdef',exc=e=='mex'||e=='bex';if(heavy&&def&&s!='full')lv=Math.max(1,lv-1);
+const tags=[];if(def)tags.push('영양 부족');if(exc)tags.push('영양 과잉');if(s=='sev'||s=='short')tags.push('수면 부족');if(s=='rhythm')tags.push('수면 리듬 불균형');if(s=='mild')tags.push(n<6.5?'수면 조금 짧음':'수면 조금 김');if(heavy)tags.push('활동·일정 과다');if(!tags.length)tags.push('균형 양호');
+const cl=[];if(e=='mdef')cl.push('섭취 열량이 활동 소모량보다 조금 부족해요.');if(e=='bdef')cl.push('섭취 열량이 활동 소모량에 비해 많이 부족해요.');if(e=='xdef')cl.push('섭취 열량이 극심하게 부족해요.');if(e=='mex')cl.push('섭취 열량이 활동 소모량보다 조금 많아요.');if(e=='bex')cl.push('섭취 열량이 활동 소모량보다 많이 높아요.');
+if(s=='sev')cl.push('밤잠이 5시간 미만으로 수면이 크게 부족해요.');if(s=='short')cl.push('밤잠이 6시간 미만으로 수면이 부족해요.');if(s=='rhythm')cl.push(t>9?'수면이 9시간을 넘어 리듬이 흐트러졌어요.':'낮잠 비중이 높아 수면 리듬이 불균형해요.');if(s=='mild')cl.push(n<6.5?'수면이 조금 짧아요.':'수면이 조금 길어요.');if(heavy)cl.push('일정·걸음 활동량이 많았어요.');
+let m;
+if(lv>=9)m='에너지 보충과 수면 회복이 모두 이상적이에요. 피로 없이 최상의 컨디션을 유지한 날입니다.';
+else if(lv>=7){const cs=[];if(e=='mdef')cs.push('활동량 대비 열량이 약간 부족한');if(e=='mex')cs.push('활동량 대비 열량이 약간 높은');if(e=='bex')cs.push('열량이 활동량보다 꽤 높은');if(s=='mild')cs.push(n<6.5?'수면이 조금 짧은':'수면이 조금 긴');m=`전반적인 균형은 좋지만 ${cs.join(' · ')} 편이니 내일 가볍게 ${def||s=='mild'&&n<6.5?'보충':'조절'}해 주세요.`}
+else if(lv>=5){if(e=='ok'&&(s=='short'||s=='sev'))m='식사는 챙겼지만 수면 부족으로 피로도가 쌓인 날이에요. 오늘은 일찍 잠자리에 드세요.';
+else if(e=='ok'&&s=='rhythm')m='식사는 챙겼지만 수면 리듬이 흐트러져 피로도가 쌓인 날이에요. 낮잠은 줄이고 취침·기상 시간을 일정하게 맞춰 보세요.';
+else if((e=='bdef'||e=='xdef')&&s=='full')m='수면은 충분했지만 활동 소모량 대비 섭취 칼로리가 부족해 에너지가 떨어질 수 있어요. 간식이나 식사로 열량을 보충해 주세요.'+(heavy?' (일정·걸음 활동량도 많았어요.)':'');
+else m=cl.join(' ')+' 부족하거나 과한 축부터 하나씩 맞춰 보세요.'}
+else if(lv>=3){m=(e=='bdef'||e=='xdef')&&(s=='short'||s=='sev')?'일정과 활동 소모량이 컸는데 식사와 수면 모두 부족해 피로도가 높아요. 충분한 휴식과 영양 보충이 시급합니다.':'피로도가 높은 날이에요. '+cl.join(' ')+' 충분한 휴식과 균형 잡힌 식사가 필요해요.'}
+else m='에너지 고갈과 수면 부족이 겹친 방전 주의 상태입니다. 무리한 일정을 줄이고 즉시 회복에 집중하세요.';
+return{lv,m,tags,bal,ex:x.ex,sk:x.sk}}
+function recSummary(c,steps){const sl=c.sl??0,th=Math.round(c.th*10)/10,n=v=>Math.round(v).toLocaleString();
+let ex;if(c.bmr===null)ex='<b>프로필 필요</b><span class="mu">건강 탭에서 신체 프로필을 저장해 주세요</span>';else ex=`<b>${n(expendOf(c,steps).ex)} kcal</b>`;
+return`<div class="sumi"><small>① 총 섭취 칼로리</small><b>${n(c.eat)} kcal</b></div><div class="sumi"><small>② 총 소모 칼로리</small>${ex}</div><div class="sumi"><small>③ 수면량</small><b>${sl}시간</b></div><div class="sumi"><small>④ 일일 주요 일정</small><b>${th}시간</b></div>`}
+function updRec(){const i=$('stp');if(!i)return;$('rsum').innerHTML=recSummary(calc(rv),Math.max(0,+i.value||0))}
+function stepAdd(n){const i=$('stp');i.value=Math.max(0,(+i.value||0)+n);updRec()}
+const resBox=r=>{const q=r.snap||{};return`<div class="resbox" style="border-color:${LVCOL[r.lv-1]}"><div class="row" style="justify-content:space-between"><span class="lvbig" style="background:${LVCOL[r.lv-1]};color:${txtOn(LVCOL[r.lv-1])}">${r.lv}단계 · ${LVN[r.lv-1]}</span><b>에너지 수지 ${sgn(r.bal)} kcal</b></div><p>${r.m}</p><div class="row">${r.tags.map(t=>`<span class="badge">${t}</span>`).join('')}</div><div class="mu" style="font-size:12px;margin-top:8px">저장된 기록${r.at?` (${r.at})`:''} · 섭취 ${q.eat??0} − 소모 ${r.ex} = ${sgn(r.bal)}kcal · 수면 ${q.sl??0}시간(밤잠 ${q.nt??0} + 낮잠 ${q.np??0}) · 주요 일정 ${q.th??0}시간 · 걸음 ${r.steps.toLocaleString()}보</div></div>`};
+function buildLog(d,steps){const c0=calc(d);if(c0.bmr===null)return null;const c={...c0,sl:c0.sl??0,nt:c0.nt??0,np:c0.np??0},r=balRes(c,steps);
+return{d,steps,lv:r.lv,m:r.m,tags:r.tags,bal:r.bal,ex:r.ex,sk:r.sk,snap:{eat:c.eat,bmr:c.bmr,burn:c.burn,sl:c.sl,nt:c.nt,np:c.np,th:Math.round(c.th*10)/10},at:new Date().toTimeString().slice(0,5)}}
+function saveDayLog(){const d=rv,raw=$('stp').value,st=+raw,e=$('sterr');
+if(d>today){e.textContent='😢 미래 날짜는 기록할 수 없어요.';return}
+if(calc(d).bmr===null){e.textContent='😢 신체 프로필을 먼저 저장해 주세요. (건강 탭)';return}
+if(raw===''||!(st>=0)||st>100000){e.textContent='😢 걸음 수를 0~100,000 사이 숫자로 입력해 주세요. (0보도 괜찮아요)';return}
+S.logs=S.logs||{};S.logs[d]=buildLog(d,Math.round(st));hm=pd(d);hm.setDate(1);save();render()}
+function confirmMd(t,msg,okLabel,fn){window._cf=fn;$('md').innerHTML=`<div class="mod" onclick="if(event.target===this)closeMd()"><div><h2>${t}</h2><p class="mu" style="margin:6px 0 0;line-height:1.6">${msg}</p><div class="row" style="margin-top:14px"><button class="btn pr" onclick="const f=window._cf;closeMd();f()">${okLabel}</button><button class="btn" onclick="closeMd()">취소</button></div></div></div>`}
+function fillSample(){confirmMd('✨ 샘플 데이터 채우기','주간 고정 일정과 신체 프로필, 오늘의 식단·카페인·수면, 최근 5일 기록(밸런스 캘린더)이 샘플로 채워져요. 같은 항목에 입력해 둔 내용은 샘플로 바뀌어요. 계속할까요?','채우기',doSample)}
+function doSample(){S.prof={h:165,w:55,age:21,sex:'여',log:[]};
+const F=(i,d,t,n,a,b)=>({id:'sf'+i,d,t,n,s:a,e:b});
+S.fixed=[F(1,0,'수업','전공 수업','09:00','12:00'),F(2,0,'수업','교양 수업','13:00','15:00'),F(3,1,'수업','전공 수업','10:00','12:00'),F(4,1,'알바','카페 알바','18:00','21:00'),F(5,2,'수업','전공 수업','09:00','12:00'),F(6,2,'동아리','동아리 활동','16:00','18:00'),F(7,3,'수업','전공 실습','10:00','13:00'),F(8,3,'알바','카페 알바','17:00','21:00'),F(9,4,'수업','교양 수업','11:00','13:00'),F(10,4,'동아리','스터디','15:00','17:00')];
+const ago=n=>{const x=new Date();x.setDate(x.getDate()-n);return dk(x)};
+const cf=(i,tp,at)=>{const x=COFFEE[i];return{n:x.can?x.n:x.n+' (355ml)',k:x.k,c:'cafe',g:x.g.slice(),m:'간식',u:0,cf:x.cf,tp,at}};
+const meals=(k)=>[{n:'토스트',k:Math.round(k*.25),c:'snack',m:'아침'},{n:'제육덮밥',k:Math.round(k*.45),c:'rice',m:'점심'},{n:'닭가슴살 샐러드',k:Math.round(k*.30),c:'hlt',m:'저녁'}].map(f=>({...f,g:macro(f.k,f.c),u:0}));
+const plan=[[5,60,7.5,0,9500,[cf(0,'am','09:10')]],[4,-320,7,0,6000,[cf(1,'pre','12:40')]],[3,-520,5.5,.5,4000,[cf(0,'am','08:50'),cf(1,'post','15:30')]],[2,-900,3.5,0,2500,[cf(3,'post','14:20'),cf(0,'pre','13:00'),cf(1,'post','16:10')]],[1,620,7,3.5,3000,[]]];
+S.logs=S.logs||{};
+plan.forEach(([n,bal,nt,np,steps,cfs])=>{const d=ago(n);S.hl[d]={foods:[],night:String(nt),nap:String(np),sleep:String(nt+np),steps:''};const c=calc(d),ex=c.bmr+c.burn+Math.round(STEPK*steps),ck=cfs.reduce((a,x)=>a+x.k,0);
+S.hl[d].foods=[...meals(Math.max(0,ex+bal-ck)),...cfs];S.logs[d]=buildLog(d,steps)});
+S.hl[today]={foods:[{n:'토스트',k:320,c:'snack',g:macro(320,'snack'),m:'아침',u:0},{n:'제육덮밥',k:720,c:'rice',g:macro(720,'rice'),m:'점심',u:0},cf(0,'am','09:00'),cf(1,'pre','12:50')],night:'6.5',nap:'0.5',sleep:'7',steps:''};
+sel=today;rv=today;hm=new Date();hm.setDate(1);save();render()}
+function resetAll(){confirmMd('🔄 초기화','저장된 모든 로컬 데이터(일정·식단·수면·신체 프로필·기록·내 음식)가 삭제되고 처음 상태로 돌아가요. 계속할까요?','초기화',doReset)}
+function doReset(){try{localStorage.removeItem('campus-planner-v1')}catch(e){}
+S={fixed:[],ev:{},todos:[],prof:null,hl:{},base:[],custom:[],logs:{}};tab=0;sel=today;rv=today;calView='cal';cfp=(h=>h<12?'am':h<14?'pre':'post')(new Date().getHours());hm=new Date();hm.setDate(1);cm=new Date();cm.setDate(1);$('md').innerHTML='';render()}
+function recHTML(){rv=sel;const rd=rv,c=calc(rd),tr=(S.logs||{})[rd],y=hm.getFullYear(),m=hm.getMonth(),first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),rows=Math.ceil((first+dim)/7);
+let cells=SUN.map(x=>`<div class="mu" style="text-align:center">${x}</div>`).join('');for(let i=0;i<first;i++)cells+='<div></div>';
+for(let n=1;n<=dim;n++){const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(n).padStart(2,'0'),r=(S.logs||{})[k];cells+=`<div class="hc${r?' has':''}${k==today?' tdy':''}${k==rd?' on':''}" style="cursor:pointer;${r?`background:${LVCOL[r.lv-1]};color:${txtOn(LVCOL[r.lv-1])}`:''}" onclick="rv='${k}';sel='${k}';render()"><b>${n}</b>${r?`<span class="lvb">Lv.${r.lv}</span>`:''}</div>`}
+const title=`${rd.slice(5).replace('-','월 ')}일 (${DAYS[wd(rd)]}) 밸런스 기록`,lbl=rd==today?'오늘 ':'';
+return`<div class="two pair recp"><div><div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${title} <button class="info" onclick="openInfo('rec')" aria-label="밸런스 기록 판정 기준 보기">ⓘ</button></h2>${tr?'<span class="chip ok">저장됨</span>':rd>today?'<span class="badge">미래 날짜</span>':'<span class="badge">미기록</span>'}</div>
+<div class="sumgrid"><div id="rsum" style="display:contents">${recSummary(tr&&tr.snap?{...c,...tr.snap}:c,tr?tr.steps:0)}</div><div class="sumi"><small>⑤ ${rd==today?'오늘 ':''}걸음 수</small><div class="row" style="margin-top:4px"><input id="stp" type="number" min="0" max="100000" step="100" placeholder="예: 7500" value="${tr?tr.steps:''}" oninput="updRec()" style="width:130px"><span>보</span><button class="btn sm" onclick="stepAdd(-1000)">−1,000</button><button class="btn sm" onclick="stepAdd(1000)">+1,000</button><button class="btn sm" onclick="stepAdd(3000)">+3,000</button></div></div></div>
+${tr?'':'<p class="mu" style="font-size:11.5px;margin:0 0 10px">이 날짜의 식사·수면은 건강 탭에서 날짜를 골라 입력할 수 있어요.</p>'}<button class="btn pr" onclick="saveDayLog()" ${rd>today?'disabled':''}>${rd==today?'오늘 하루 기록 저장하기':'이 날 기록 저장하기'}</button><div id="sterr" style="color:var(--bad);font-size:12px;margin-top:8px"></div>${tr?resBox(tr):''}</div></div>
+<div><div class="card heat"><div class="row" style="justify-content:space-between"><h2 style="margin:0">🗓️ 10단계 밸런스 캘린더</h2><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm" onclick="hm.setMonth(hm.getMonth()-1);render()">◀</button><b style="white-space:nowrap">${y}년 ${m+1}월</b><button class="btn sm" onclick="hm.setMonth(hm.getMonth()+1);render()">▶</button></span></div>
+<div class="cal" style="margin-top:10px;grid-template-rows:auto repeat(${rows},minmax(58px,1fr))">${cells}</div>
+<div class="row" style="margin-top:12px;flex-wrap:nowrap;font-size:12px"><span style="white-space:nowrap">1단계 (고피로·피치)</span><span>◀</span><div class="gradbar"></div><span>▶</span><span style="white-space:nowrap">10단계 (최적·세이지)</span></div></div></div></div>`}
+const LVC=['열량 −600kcal 이하 + 밤잠 4시간 미만 (활동 과다가 겹치면 1단계)','열량 −600kcal 이하 + 밤잠 5시간 미만','열량 부족(−400kcal 이하) + 수면 부족(밤잠 6시간 미만)','열량 부족 + 수면 부족·불균형이 겹침','에너지 적정 + 밤잠 5시간 미만, 또는 열량 극심 결핍 + 수면 충분','에너지 적정 + 수면 부족·리듬 불균형, 또는 수면 충분 + 열량 크게 부족(−400 이하)','에너지 적정 + 가벼운 피로(수면 조금 짧거나 김), 또는 열량 과잉 + 수면 충분','에너지 다소 부족/과잉(±250 초과) + 수면 충분','에너지 적정(±250 이내) + 수면 충분(밤잠 6.5~8.5시간)','수지 ±150kcal 이내 + 밤잠 7~8.5시간 (최적)'];
+function recInfo(){const lv=LVCOL.map((c,i)=>[i,c]).reverse().map(([i,c])=>`<tr><td style="white-space:nowrap"><span class="sw" style="background:${c}"></span><b>${i+1}단계</b></td><td style="white-space:nowrap">${LVN[i]}</td><td>${LVC[i]}</td></tr>`).join('');
+infoModal('📝 밸런스 기록 판정 기준',`<h3 class="sec">① 순수 에너지 수지 계산</h3><div class="fbox"><b>총 소모</b> = 기초대사량 BMR + 주요 일정 소모 + 걸음 수 소모<div class="num" style="font-size:14px;margin-top:6px"><b>순수 에너지 수지</b> = 총 섭취 − 총 소모</div><div class="mu" style="font-size:12px;margin-top:4px">걸음 수 소모 ≈ 0.04kcal × 걸음 수</div></div><ul class="kv"><li>일정 소모: 주간 주요 일정 + 일일 일정 중 공부·과제·시험 (수업 +50 · 동아리·기타 +100 · 알바 +180 · 공부·과제 +60 · 시험 +80 kcal/시간)</li><li><b>적정 균형</b>: −250 ~ +250kcal · <b>에너지 부족</b>: −250kcal 미만 · <b>에너지 과잉</b>: +250kcal 초과</li></ul>
+<h3 class="sec">② 수면 피로도 기준</h3><p class="mu" style="font-size:12px;margin:0 0 6px">판정 순서: 밤잠 5시간 미만(크게 부족) → 리듬 불균형 → 밤잠 6시간 미만(부족) → 경계(6~6.5시간·8.5시간 초과·활동 과다 시 7시간 미만) → 충분 회복</p><table class="tb"><tr><th>구분</th><th>기준</th></tr><tr><td><b>충분 회복</b></td><td>밤잠 6.5~8.5시간 확보 + 일정 대비 휴식 균형 양호</td></tr><tr><td><b>수면 부족 · 피로 누적</b></td><td>밤잠 6시간 미만, 또는 주요 일정(6시간 이상)·걸음(12,000보 이상) 활동량이 많은데 밤잠이 7시간 미만</td></tr><tr><td><b>리듬 불균형</b></td><td>낮잠 비중이 전체의 30% 이상이거나 총 수면이 9시간 초과</td></tr></table>
+<h3 class="sec">③ 1~10단계 판정 기준 · 색상</h3><table class="tb"><tr><th>단계</th><th>이름</th><th>대표 조합</th></tr>${lv}</table><div class="row" style="margin-top:10px;flex-wrap:nowrap;font-size:12px"><span style="white-space:nowrap">1단계</span><div class="gradbar"></div><span style="white-space:nowrap">10단계</span></div><p class="mu" style="font-size:11.5px;margin:8px 0 0">※ 카페인 수치는 단계 계산에서 제외돼요. 저장하려면 신체 프로필과 오늘 수면 기록이 필요해요.</p>`)}
+render();
+</script></body></html>
